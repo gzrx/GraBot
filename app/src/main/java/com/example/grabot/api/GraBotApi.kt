@@ -1,0 +1,19 @@
+package com.example.grabot.api
+
+import com.example.grabot.ui.screen.auth.AuthState
+import com.example.grabot.ui.screen.auth.LoginResponse
+import retrofit2.Response
+import retrofit2.http.Body
+import retrofit2.http.Field
+import retrofit2.http.FormUrlEncoded
+import retrofit2.http.GET
+import retrofit2.http.POST
+
+interface GraBotApi {
+
+    @POST("auth/login")
+    suspend fun login(
+        @Body loginData: Map<String, String>
+    ): Response<LoginResponse>
+
+}
