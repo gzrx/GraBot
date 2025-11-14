@@ -64,7 +64,7 @@ dependencies {
     implementation(libs.converter.gson)
     implementation(libs.androidx.compose.runtime.livedata)
     implementation(libs.retrofit)
-    implementation("io.coil-kt:coil-compose:2.6.0")
+    implementation(libs.coil.compose)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
