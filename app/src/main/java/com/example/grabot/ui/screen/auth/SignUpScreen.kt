@@ -5,37 +5,34 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.grabot.ui.composables.ImagePicker
 
+
 @Composable
-fun SignUpScreen(navController: NavHostController, modifier: Modifier, authViewModel: AuthViewModel) {
-    var step by remember { mutableStateOf(1) }
-    var userRole by remember { mutableStateOf("") }
+fun SignUpScreen(
+    navController: NavHostController,
+    modifier: Modifier,
+    authViewModel: AuthViewModel
+) {
+    var step by remember { mutableIntStateOf(1) }
 
     // State for Step 2
-    var profilePictureUri by remember { mutableStateOf<Uri?>(null) }
-    var name by remember { mutableStateOf("") }
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var mobilePhone by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-
-    // State for Step 3
-    var licensePictureUri by remember { mutableStateOf<Uri?>(null) }
-    var carBrand by remember { mutableStateOf("") }
-    var carModel by remember { mutableStateOf("") }
-    var carPlateNumber by remember { mutableStateOf("") }
-    var carColor by remember { mutableStateOf("") }
+    val vm = viewModel<RegistrationViewModel>()
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -45,43 +42,30 @@ fun SignUpScreen(navController: NavHostController, modifier: Modifier, authViewM
         when (step) {
             1 -> Step1_UserRoleSelection(
                 onRoleSelected = { role ->
-                    userRole = role
+                    vm.userRole = role
                     step = 2
                 }
             )
+
             2 -> Step2_UserRegistrationForm(
-                name = name,
-                onNameChange = { name = it },
-                username = username,
-                onUsernameChange = { username = it },
-                password = password,
-                onPasswordChange = { password = it },
-                mobilePhone = mobilePhone,
-                onMobilePhoneChange = { mobilePhone = it },
-                email = email,
-                onEmailChange = { email = it },
-                onProfilePictureChange = { profilePictureUri = it },
-                onNext = {
-                    if (userRole == "Driver") {
-                        step = 3
-                    } else {
-                        // TODO: Finalize passenger registration logic
-                        // For now, navigate back to login
-                        navController.popBackStack()
-                    }
-                },
-                onBack = { step = 1 }
+                vm = vm,
+                nextStep = { step = 3 },
+                backStep = { step = 1 },
+                exitRegister = { navController.popBackStack() }
             )
+
             3 -> Step3_VehicleRegistrationForm(
-                carBrand = carBrand,
-                onCarBrandChange = { carBrand = it },
-                carModel = carModel,
-                onCarModelChange = { carModel = it },
-                carPlateNumber = carPlateNumber,
-                onCarPlateNumberChange = { carPlateNumber = it },
-                carColor = carColor,
-                onCarColorChange = { carColor = it },
-                onLicensePictureChange = { licensePictureUri = it },
+                carBrand = vm.driverInfo.carBrand,
+                onCarBrandChange = { vm.updateDriverInfo { copy(carBrand = it) } },
+                carModel = vm.driverInfo.carModel,
+                onCarModelChange = { vm.updateDriverInfo { copy(carModel = it) } },
+                carPlateNumber = vm.driverInfo.carPlateNumber,
+                onCarPlateNumberChange = { vm.updateDriverInfo { copy(carPlateNumber = it) } },
+                carColor = vm.driverInfo.carColor,
+                onCarColorChange = { vm.updateDriverInfo { copy(carColor = it) } },
+                onLicensePictureChange = {
+                    // TODO: upload driver license
+                },
                 onFinish = {
                     // TODO: Finalize driver registration logic
                     // For now, navigate back to login
@@ -97,55 +81,144 @@ fun SignUpScreen(navController: NavHostController, modifier: Modifier, authViewM
 fun Step1_UserRoleSelection(onRoleSelected: (String) -> Unit) {
     Text(text = "Select Your Role", fontSize = 24.sp)
     Spacer(modifier = Modifier.height(32.dp))
-    Button(onClick = { onRoleSelected("Passenger") }) {
+    Button(onClick = { onRoleSelected("PASSENGER") }) {
         Text("Passenger")
     }
     Spacer(modifier = Modifier.height(16.dp))
-    Button(onClick = { onRoleSelected("Driver") }) {
+    Button(onClick = { onRoleSelected("DRIVER") }) {
         Text("Driver")
     }
 }
 
 @Composable
 fun Step2_UserRegistrationForm(
-    name: String, onNameChange: (String) -> Unit,
-    username: String, onUsernameChange: (String) -> Unit,
-    password: String, onPasswordChange: (String) -> Unit,
-    mobilePhone: String, onMobilePhoneChange: (String) -> Unit,
-    email: String, onEmailChange: (String) -> Unit,
-    onProfilePictureChange: (Uri?) -> Unit,
-    onNext: () -> Unit,
-    onBack: () -> Unit
+    vm: RegistrationViewModel,
+    backStep: () -> Unit,
+    nextStep: () -> Unit,
+    exitRegister: () -> Unit,
 ) {
     Text(text = "Create Your Account", fontSize = 24.sp)
     Spacer(modifier = Modifier.height(16.dp))
 
     ImagePicker(
-        onImageSelected = onProfilePictureChange,
+        onImageSelected = {
+            // TODO: pfp upload
+        },
         shape = CircleShape,
         size = 120.dp
     )
     Spacer(modifier = Modifier.height(16.dp))
 
-    OutlinedTextField(value = name, onValueChange = onNameChange, label = { Text("Name") })
+    OutlinedTextField(
+        value = vm.userInfo.name,
+        onValueChange = { vm.updateUserInfo { copy(name = it) } },
+        label = { Text("Name") }
+    )
     Spacer(modifier = Modifier.height(8.dp))
-    OutlinedTextField(value = username, onValueChange = onUsernameChange, label = { Text("Username") })
+    OutlinedTextField(
+        value = vm.userInfo.username,
+        onValueChange = { vm.updateUserInfo { copy(username = it) } },
+        label = { Text("Username") })
     Spacer(modifier = Modifier.height(8.dp))
-    OutlinedTextField(value = password, onValueChange = onPasswordChange, label = { Text("Password") },visualTransformation = PasswordVisualTransformation())
+    OutlinedTextField(
+        value = vm.userInfo.password,
+        onValueChange = { vm.updateUserInfo { copy(password = it) } },
+        label = { Text("Password") },
+        visualTransformation = PasswordVisualTransformation()
+    )
     Spacer(modifier = Modifier.height(8.dp))
-    OutlinedTextField(value = mobilePhone, onValueChange = onMobilePhoneChange, label = { Text("Mobile Phone") })
+    OutlinedTextField(
+        value = vm.userInfo.mobilePhone,
+        onValueChange = { vm.updateUserInfo { copy(mobilePhone = it) } },
+        label = { Text("Mobile Phone") })
     Spacer(modifier = Modifier.height(8.dp))
-    OutlinedTextField(value = email, onValueChange = onEmailChange, label = { Text("Email") })
+    OutlinedTextField(
+        value = vm.userInfo.email,
+        onValueChange = { vm.updateUserInfo { copy(email = it) } },
+        label = { Text("Email") })
     Spacer(modifier = Modifier.height(16.dp))
 
+
+    var showDialog by remember { mutableStateOf(false) }
+
     Row {
-        TextButton(onClick = onBack) {
+        TextButton(
+            onClick = {
+                backStep()
+            }
+        ) {
             Text("Back")
         }
         Spacer(modifier = Modifier.width(16.dp))
-        Button(onClick = onNext) {
-            Text("Next")
+
+        if (vm.userRole == "PASSENGER") {
+            Button(
+                onClick = {
+                    vm.registerPassenger()
+                    showDialog = true
+                }
+            ) {
+                Text("Register")
+            }
+        } else {
+            Button(
+                onClick = {
+                    nextStep()
+                }
+            ) {
+                Text("Next")
+            }
         }
+    }
+
+    val registerState = vm.registerState.observeAsState()
+
+
+    if (showDialog) {
+        when (val result = registerState.value) {
+            is RegisterState.Loading -> {
+                MinimalDialog(
+                    onDismissRequest = {
+
+                    }
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            is RegisterState.Success -> {
+
+                MinimalDialog(
+                    onDismissRequest = {
+                        showDialog = false
+                        exitRegister()
+
+                    }
+                ){
+                    Text("Registration Successful")
+                }
+
+
+            }
+
+            is RegisterState.Error -> {
+
+                MinimalDialog(
+                    onDismissRequest = {
+                        showDialog = false
+                    }
+                ){
+
+                    Text("Registration Error: ${result.message}")
+                }
+            }
+
+            else -> {
+
+            }
+        }
+
+
     }
 }
 
@@ -169,13 +242,25 @@ fun Step3_VehicleRegistrationForm(
     )
     Spacer(modifier = Modifier.height(16.dp))
 
-    OutlinedTextField(value = carBrand, onValueChange = onCarBrandChange, label = { Text("Car Brand") })
+    OutlinedTextField(
+        value = carBrand,
+        onValueChange = onCarBrandChange,
+        label = { Text("Car Brand") })
     Spacer(modifier = Modifier.height(8.dp))
-    OutlinedTextField(value = carModel, onValueChange = onCarModelChange, label = { Text("Car Model") })
+    OutlinedTextField(
+        value = carModel,
+        onValueChange = onCarModelChange,
+        label = { Text("Car Model") })
     Spacer(modifier = Modifier.height(8.dp))
-    OutlinedTextField(value = carPlateNumber, onValueChange = onCarPlateNumberChange, label = { Text("Car Plate Number") })
+    OutlinedTextField(
+        value = carPlateNumber,
+        onValueChange = onCarPlateNumberChange,
+        label = { Text("Car Plate Number") })
     Spacer(modifier = Modifier.height(8.dp))
-    OutlinedTextField(value = carColor, onValueChange = onCarColorChange, label = { Text("Car Color") })
+    OutlinedTextField(
+        value = carColor,
+        onValueChange = onCarColorChange,
+        label = { Text("Car Color") })
     Spacer(modifier = Modifier.height(16.dp))
 
     Row {
@@ -184,7 +269,35 @@ fun Step3_VehicleRegistrationForm(
         }
         Spacer(modifier = Modifier.width(16.dp))
         Button(onClick = onFinish) {
-            Text("Finish Registration")
+            Text("Register")
         }
+    }
+}
+
+@Composable
+fun MinimalDialog(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    contents: @Composable ColumnScope.() -> Unit = {}
+) {
+    Dialog(onDismissRequest = { onDismissRequest() }) {
+        Card(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(400.dp)
+                .padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+        ) {
+
+            Column(
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(),
+                content = contents
+            )
+        }
+
     }
 }

@@ -1,7 +1,10 @@
 package com.example.grabot.api
 
+import com.example.grabot.ui.screen.auth.ApiBaseResponse
 import com.example.grabot.ui.screen.auth.AuthState
+import com.example.grabot.ui.screen.auth.DriverResponse
 import com.example.grabot.ui.screen.auth.LoginResponse
+import com.example.grabot.ui.screen.auth.PassengerResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.Field
@@ -15,5 +18,15 @@ interface GraBotApi {
     suspend fun login(
         @Body loginData: Map<String, String>
     ): Response<LoginResponse>
+
+    @POST("passengers")
+    suspend fun registerPassenger(
+        @Body body: Map<String, String>
+    ): Response<ApiBaseResponse<PassengerResponse>>
+
+    @POST("drivers")
+    suspend fun registerDriver(
+        @Body body: Map<String, String>
+    ): Response<ApiBaseResponse<DriverResponse>>
 
 }
