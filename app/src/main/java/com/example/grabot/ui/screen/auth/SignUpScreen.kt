@@ -11,6 +11,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
@@ -130,7 +131,7 @@ fun Step2_UserRegistrationForm(
     Spacer(modifier = Modifier.height(8.dp))
     OutlinedTextField(value = username, onValueChange = onUsernameChange, label = { Text("Username") })
     Spacer(modifier = Modifier.height(8.dp))
-    OutlinedTextField(value = password, onValueChange = onPasswordChange, label = { Text("Password") })
+    OutlinedTextField(value = password, onValueChange = onPasswordChange, label = { Text("Password") },visualTransformation = PasswordVisualTransformation())
     Spacer(modifier = Modifier.height(8.dp))
     OutlinedTextField(value = mobilePhone, onValueChange = onMobilePhoneChange, label = { Text("Mobile Phone") })
     Spacer(modifier = Modifier.height(8.dp))
