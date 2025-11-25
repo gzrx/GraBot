@@ -22,11 +22,11 @@ class PassengerViewModel : ViewModel() {
     var state by mutableStateOf(BookingListState())
         private set
 
-    fun fetchBookings() {
+    fun fetchBookings(limit: Int? = null) {
         viewModelScope.launch {
             state = state.copy(isLoading = true)
 
-            val response = grabotApi.getBookingsHistory()
+            val response = grabotApi.getBookingsHistory(limit)
 
             if (response.isSuccessful) {
                 val bookings = response.body()
@@ -35,7 +35,7 @@ class PassengerViewModel : ViewModel() {
                 Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
             }
         }
-        }
     }
+}
 
 

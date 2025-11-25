@@ -9,7 +9,8 @@ import com.example.grabot.ui.screen.auth.AuthViewModel
 fun PassengerBookingScreen(
     navController: NavHostController,
     modifier: Modifier,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    passengerViewModel: PassengerViewModel
 ) {
     TODO("Not yet implemented")
 }

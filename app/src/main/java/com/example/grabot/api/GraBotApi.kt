@@ -12,6 +12,7 @@ import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface GraBotApi {
 
@@ -32,6 +33,6 @@ interface GraBotApi {
 
     @GET("bookings/history")
     suspend fun getBookingsHistory(
-
+        @Query("limit") limit: Int? = null
     ): Response<List<Booking>>
 }

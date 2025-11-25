@@ -15,6 +15,7 @@ import com.example.grabot.ui.screen.passenger.PassengerBookingScreen
 import com.example.grabot.ui.screen.passenger.PassengerCreateBookingScreen
 import com.example.grabot.ui.screen.passenger.PassengerDashboardScreen
 import com.example.grabot.ui.screen.passenger.PassengerProfileScreen
+import com.example.grabot.ui.screen.passenger.PassengerViewModel
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
@@ -22,6 +23,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
 
     val authViewModel: AuthViewModel = viewModel()
+
+    val passengerViewModel: PassengerViewModel = viewModel()
 
     NavHost(navController = navController, startDestination = "login") {
 
@@ -51,11 +54,13 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             route = "passenger"
         ) {
 
+
             composable("passenger_dashboard") {
                 PassengerDashboardScreen(
                     navController = navController,
                     modifier = modifier,
-                    authViewModel = authViewModel
+                    authViewModel = authViewModel,
+                    passengerViewModel = passengerViewModel
                 )
             }
 
@@ -71,7 +76,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 PassengerBookingHistoryScreen(
                     navController = navController,
                     modifier = modifier,
-                    authViewModel = authViewModel
+                    authViewModel = authViewModel,
+                    passengerViewModel = passengerViewModel
                 )
             }
 
@@ -79,7 +85,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 PassengerCreateBookingScreen(
                     navController = navController,
                     modifier = modifier,
-                    authViewModel = authViewModel
+                    authViewModel = authViewModel,
+                    passengerViewModel = passengerViewModel
                 )
             }
 
@@ -87,7 +94,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 PassengerBookingScreen(
                     navController = navController,
                     modifier = modifier,
-                    authViewModel = authViewModel
+                    authViewModel = authViewModel,
+                    passengerViewModel = passengerViewModel
                 )
             }
 

@@ -32,13 +32,13 @@ import com.example.grabot.utils.TimeParser
 fun PassengerBookingHistoryScreen(
     navController: NavHostController,
     modifier: Modifier,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    passengerViewModel: PassengerViewModel
 ) {
-    val vm: PassengerViewModel = viewModel()
 
     // Fetch bookings when the screen is first composed
     LaunchedEffect(Unit) {
-        vm.fetchBookings()
+        passengerViewModel.fetchBookings()
     }
 
     Column(
@@ -48,14 +48,14 @@ fun PassengerBookingHistoryScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Button(onClick = {
-            vm.fetchBookings()
+            passengerViewModel.fetchBookings()
         }) {
             Text("Refresh Booking History")
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (vm.state.isLoading) {
+        if (passengerViewModel.state.isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
@@ -63,7 +63,7 @@ fun PassengerBookingHistoryScreen(
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(vm.state.bookings) { booking ->
+                items(passengerViewModel.state.bookings) { booking ->
                     BookingHistoryItem(booking = booking)
                 }
             }
@@ -77,7 +77,7 @@ fun BookingHistoryItem(booking: Booking) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text =  TimeParser().convert(booking.timestamp), style = MaterialTheme.typography.titleMedium)
+            Text(text =  TimeParser().parse(booking.timestamp), style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(8.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(text = "From:")

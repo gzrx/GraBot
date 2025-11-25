@@ -11,5 +11,15 @@ data class Booking(
     val fromLocationId: String,
     val toLocationId: String,
     val distance: Float,
-    val driverUsername: String?
+    val driverUsername: String?,
+    val toLocation: Location?,
+    val fromLocation: Location?
+)
+
+data class Location(
+    val id: String,
+    val name: String,
+    val latitude: Double,
+    val longitude: Double
+
 )

@@ -18,7 +18,8 @@ import com.example.grabot.ui.screen.auth.AuthViewModel
 fun PassengerCreateBookingScreen(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    passengerViewModel: PassengerViewModel
 ) {
     // States
     var currentLocation by remember { mutableStateOf("") }

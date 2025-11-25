@@ -7,7 +7,7 @@ import java.time.format.DateTimeParseException
 
 class TimeParser {
 
-    fun convert(time: String): String {
+    fun parse(time: String): String {
         return try {
             val instant = Instant.parse(time)
             val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")

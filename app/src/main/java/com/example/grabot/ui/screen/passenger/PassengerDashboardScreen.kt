@@ -9,26 +9,32 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.example.grabot.model.Booking
 import com.example.grabot.ui.screen.auth.AuthViewModel
+import com.example.grabot.utils.TimeParser
 
 @Composable
 fun PassengerDashboardScreen(
     navController: NavHostController,
     modifier: Modifier,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    passengerViewModel: PassengerViewModel
 ) {
-    val recentRides = listOf(
-        RideData("10:00 AM", "KPZ → FSSK", "RM 4"),
-        RideData("2:30 PM", "KIZ → DECTAR", "RM 3"),
-        RideData("5:45 PM", "KIY → KKM", "RM 5"),
-        RideData("8:15 PM", "PTSL → FTSM", "RM 4")
-    )
+
+    LaunchedEffect(Unit) {
+        passengerViewModel.fetchBookings(4)
+    }
+
+
+
+
 
     Column(
         modifier = modifier
@@ -100,7 +106,7 @@ fun PassengerDashboardScreen(
             {
             Column(modifier = Modifier.padding(12.dp)) {
 
-                recentRides.forEach { ride ->
+                passengerViewModel.state.bookings.forEach { ride ->
                     RideRow(ride)
                     Spacer(modifier = Modifier.height(8.dp))
                 }
@@ -127,7 +133,7 @@ fun PassengerDashboardScreen(
 }
 
 @Composable
-fun RideRow(item: RideData) {
+fun RideRow(booking: Booking) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -147,19 +153,15 @@ fun RideRow(item: RideData) {
         Column(
             modifier = Modifier.weight(1f)
         ) {
-            Text(text = item.time, fontWeight = FontWeight.Bold)
-            Text(text = item.route, color = Color.Gray)
+            Text(text = TimeParser().parse(booking.timestamp), fontWeight = FontWeight.Bold)
+            Text(text = booking.toLocation?.name ?: "Unknown Location", color = Color.Gray)
+            Text(text = "↓", color = Color.Gray, fontWeight = FontWeight.Bold)
+            Text(text = booking.fromLocation?.name ?: "Unknown Location", color = Color.Gray)
         }
 
         Text(
-            text = item.price,
+            text = "RM " + booking.fare.toString(),
             fontWeight = FontWeight.Bold
         )
     }
 }
-
-data class RideData(
-    val time: String,
-    val route: String,
-    val price: String
-)
