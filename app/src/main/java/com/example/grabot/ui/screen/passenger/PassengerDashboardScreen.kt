@@ -1,13 +1,19 @@
 package com.example.grabot.ui.screen.passenger
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.grabot.ui.screen.auth.AuthViewModel
 
@@ -17,18 +23,143 @@ fun PassengerDashboardScreen(
     modifier: Modifier,
     authViewModel: AuthViewModel
 ) {
+    val recentRides = listOf(
+        RideData("10:00 AM", "KPZ → FSSK", "RM 4"),
+        RideData("2:30 PM", "KIZ → DECTAR", "RM 3"),
+        RideData("5:45 PM", "KIY → KKM", "RM 5"),
+        RideData("8:15 PM", "PTSL → FTSM", "RM 4")
+    )
+
     Column(
-        modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ){
-        TextButton(
-            onClick = {
-                navController.navigate("passenger_profile")
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState())
+    ) {
+
+        Text(
+            text = "GraBot",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.Transparent // card fully transparent
+            ),
+            elevation = CardDefaults.cardElevation(0.dp) // remove shadow
+        )
+
+         {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Button(
+                    onClick = { navController.navigate("new_ride") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Black,  // instead of backgroundColor
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("Book New Ride")
+                }
+
             }
-        ) {
-            Text("heelo")
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+
+        Text(
+            text = "Recent Rides",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.Transparent // card fully transparent
+            ),
+            elevation = CardDefaults.cardElevation(0.dp) // remove shadow
+        )
+            {
+            Column(modifier = Modifier.padding(12.dp)) {
+
+                recentRides.forEach { ride ->
+                    RideRow(ride)
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Button(
+                    onClick = { navController.navigate("ride_history") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(45.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.LightGray  ,
+                        contentColor = Color.Black
+                    )
+                ) {
+                    Text("View all history")
+                }
+
+            }
         }
     }
-
 }
+
+@Composable
+fun RideRow(item: RideData) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFFF3F3F3), RoundedCornerShape(12.dp))
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+
+        Icon(
+            imageVector = Icons.Default.DirectionsCar,
+            contentDescription = null,
+            modifier = Modifier.size(30.dp)
+        )
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(text = item.time, fontWeight = FontWeight.Bold)
+            Text(text = item.route, color = Color.Gray)
+        }
+
+        Text(
+            text = item.price,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+data class RideData(
+    val time: String,
+    val route: String,
+    val price: String
+)
