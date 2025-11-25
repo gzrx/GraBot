@@ -61,7 +61,7 @@ fun PassengerDashboardScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Button(
-                    onClick = { navController.navigate("new_ride") },
+                    onClick = { navController.navigate("passenger_create_booking") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),
@@ -108,7 +108,7 @@ fun PassengerDashboardScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Button(
-                    onClick = { navController.navigate("ride_history") },
+                    onClick = { navController.navigate("passenger_booking_history") },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(45.dp),
@@ -122,15 +122,6 @@ fun PassengerDashboardScreen(
                 }
 
             }
-        }
-
-        TextButton(
-            onClick = {
-                navController.navigate("passenger_booking_history")
-            },
-            modifier = Modifier,
-        ) {
-            Text("navigate to Bookings History")
         }
     }
 }
