@@ -12,8 +12,8 @@ import androidx.navigation.compose.rememberNavController
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.ui.screen.auth.LoginScreen
 import com.example.grabot.ui.screen.auth.SignUpScreen
+import com.example.grabot.ui.screen.passenger.PassengerBookingDetailsScreen
 import com.example.grabot.ui.screen.passenger.PassengerBookingHistoryScreen
-import com.example.grabot.ui.screen.passenger.PassengerBookingScreen
 import com.example.grabot.ui.screen.passenger.PassengerCreateBookingScreen
 import com.example.grabot.ui.screen.passenger.PassengerDashboardScreen
 import com.example.grabot.ui.screen.passenger.PassengerProfileScreen
@@ -101,8 +101,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 )
             }
 
-            composable("passenger_booking") {
-                PassengerBookingScreen(
+            composable("passenger_booking_details") {
+                PassengerBookingDetailsScreen(
                     navController = navController,
                     modifier = modifier,
                     authViewModel = authViewModel,
