@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.grabot.model.Booking
@@ -32,15 +33,11 @@ fun PassengerDashboardScreen(
         passengerViewModel.fetchBookings(4)
     }
 
-
-
-
-
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(16.dp)
-            .verticalScroll(rememberScrollState())
+
     ) {
 
         Text(
@@ -104,7 +101,11 @@ fun PassengerDashboardScreen(
             elevation = CardDefaults.cardElevation(0.dp) // remove shadow
         )
             {
-            Column(modifier = Modifier.padding(12.dp)) {
+            Column(
+                modifier = Modifier
+                    .padding(12.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
 
                 passengerViewModel.state.bookings.forEach { ride ->
                     RideRow(ride)
@@ -155,9 +156,11 @@ fun RideRow(booking: Booking) {
         ) {
             Text(text = TimeParser().parse(booking.timestamp), fontWeight = FontWeight.Bold)
             Text(text = booking.toLocation?.name ?: "Unknown Location", color = Color.Gray)
-            Text(text = "↓", color = Color.Gray, fontWeight = FontWeight.Bold)
+            Text(text = "↓", textAlign = TextAlign.Center, color = Color.Gray, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
             Text(text = booking.fromLocation?.name ?: "Unknown Location", color = Color.Gray)
         }
+
+        Spacer(modifier = Modifier.weight(.5f))
 
         Text(
             text = "RM " + booking.fare.toString(),
