@@ -5,10 +5,16 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.ui.screen.auth.LoginScreen
 import com.example.grabot.ui.screen.auth.SignUpScreen
+import com.example.grabot.ui.screen.passenger.PassengerBookingHistoryScreen
+import com.example.grabot.ui.screen.passenger.PassengerBookingScreen
+import com.example.grabot.ui.screen.passenger.PassengerCreateBookingScreen
+import com.example.grabot.ui.screen.passenger.PassengerDashboardScreen
+import com.example.grabot.ui.screen.passenger.PassengerProfileScreen
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
@@ -40,9 +46,50 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
         }
 
-        composable("passenger") {
+        navigation(
+            startDestination = "passenger_dashboard",
+            route = "passenger"
+        ) {
 
+            composable("passenger_dashboard") {
+                PassengerDashboardScreen(
+                    navController = navController,
+                    modifier = modifier,
+                    authViewModel = authViewModel
+                )
+            }
 
+            composable("passenger_profile") {
+                PassengerProfileScreen(
+                    navController = navController,
+                    modifier = modifier,
+                    authViewModel = authViewModel
+                )
+            }
+
+            composable("passenger_booking_history") {
+                PassengerBookingHistoryScreen(
+                    navController = navController,
+                    modifier = modifier,
+                    authViewModel = authViewModel
+                )
+            }
+
+            composable("passenger_create_booking") {
+                PassengerCreateBookingScreen(
+                    navController = navController,
+                    modifier = modifier,
+                    authViewModel = authViewModel
+                )
+            }
+
+            composable("passenger_booking") {
+                PassengerBookingScreen(
+                    navController = navController,
+                    modifier = modifier,
+                    authViewModel = authViewModel
+                )
+            }
 
         }
 

@@ -107,7 +107,9 @@ fun LoginScreen(
                 CircularProgressIndicator()
             }
             is AuthState.Success -> {
-                navController.navigate("passenger")
+                navController.navigate("passenger") {
+                    popUpTo("login") { inclusive = true }
+                }
             }
             else -> {}
         }
