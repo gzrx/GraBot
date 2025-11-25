@@ -1,12 +1,9 @@
 package com.example.grabot.ui.screen.passenger
-
-import android.R
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
-import androidx.compose.material.icons.filled.PhotoCamera // New icon for photo change
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Divider
@@ -41,7 +37,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -50,10 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil.compose.rememberAsyncImagePainter
-import com.example.grabot.ui.composables.ImagePicker
 import com.example.grabot.ui.screen.auth.AuthViewModel
 
-// 🚨 NOTE: Placeholder ImagePicker updated to accept Uri?
 @Composable
 fun ImagePicker(
     modifier: Modifier = Modifier,
@@ -98,21 +91,17 @@ fun PassengerProfileScreen(
     modifier: Modifier = Modifier,
     authViewModel: AuthViewModel
 ) {
-    // 1. Main State: Controls Edit/Save Button Text and shows/hides pencils
     var isEditing by remember { mutableStateOf(false) }
 
-    // 2. Per-Field States: Controls whether a specific field is an OutlinedTextField
     var isUsernameEditable by remember { mutableStateOf(false) }
     var isEmailEditable by remember { mutableStateOf(false) }
     var isPhoneEditable by remember { mutableStateOf(false) }
 
-    // 3. Data States
     var name by remember { mutableStateOf("Aiman Tino") }
     var username by remember { mutableStateOf("aimanttno") }
     var email by remember { mutableStateOf("aimantino@example.com") }
     var phone by remember { mutableStateOf("01133101765") }
 
-    // 4. State for Profile Picture URI (stores the URI of the selected image)
     var profileImageUri by remember { mutableStateOf<Uri?>(null) }
 
 
@@ -123,7 +112,6 @@ fun PassengerProfileScreen(
             .padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // ... (Profile Header) ...
         Text(
             text = "Profile",
             fontSize = 20.sp,
@@ -141,14 +129,11 @@ fun PassengerProfileScreen(
         )
         Spacer(modifier = Modifier.height(24.dp))
 
-        // --- Profile Picture Section (Using ImagePicker with Camera Overlay) ---
         Box(
             contentAlignment = Alignment.BottomEnd,
             modifier = Modifier.size(120.dp)
         ) {
 
-
-            // 🌟 Camera Icon Overlay when Editing 🌟
             ImagePicker(
 
                 onImageSelected = {
@@ -162,7 +147,6 @@ fun PassengerProfileScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // --- Username Display/Edit ---
         Row(
             modifier = Modifier.fillMaxWidth(0.9f),
             verticalAlignment = Alignment.CenterVertically,
@@ -200,13 +184,11 @@ fun PassengerProfileScreen(
         Divider(color = Color.LightGray, thickness = 1.dp, modifier = Modifier.padding(vertical = 8.dp))
         Spacer(modifier = Modifier.height(8.dp))
 
-        // --- Email & Phone Display/Edit ---
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth(0.95f)
         ) {
-            // --- Email Field (50% width) ---
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(0.5f)
@@ -248,7 +230,6 @@ fun PassengerProfileScreen(
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
 
-            // --- Phone Field (50% width) ---
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(0.5f)
@@ -288,13 +269,10 @@ fun PassengerProfileScreen(
         Divider(color = Color.LightGray, thickness = 1.dp)
         Spacer(modifier = Modifier.weight(1f))
 
-        // --- Edit / Save Button ---
         Button(
             onClick = {
                 if (isEditing) {
-                    // 🚨 SAVE LOGIC HERE 🚨
                     println("SAVING: User=$username, Email=$email, Phone=$phone, Image URI=$profileImageUri")
-                    // Reset per-field edit states when saving
                     isUsernameEditable = false
                     isEmailEditable = false
                     isPhoneEditable = false
