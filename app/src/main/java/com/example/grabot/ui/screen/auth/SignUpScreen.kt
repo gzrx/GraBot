@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -13,10 +14,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.grabot.ui.component.MinimalDialog
@@ -65,18 +68,72 @@ fun SignUpScreen(
     }
 }
 
+
 @Composable
 fun Step1_UserRoleSelection(onRoleSelected: (String) -> Unit) {
-    Text(text = "Select Your Role", fontSize = 24.sp)
-    Spacer(modifier = Modifier.height(32.dp))
-    Button(onClick = { onRoleSelected("PASSENGER") }) {
-        Text("Passenger")
-    }
-    Spacer(modifier = Modifier.height(16.dp))
-    Button(onClick = { onRoleSelected("DRIVER") }) {
-        Text("Driver")
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(modifier = Modifier.height(100.dp)) // pushes GRABOT slightly below top
+
+        // App title
+        Text(
+            text = "G R A B O T",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxHeight()
+        ) {
+            Text(
+                text = "Registering as?",
+                style = MaterialTheme.typography.bodyMedium ,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(modifier = Modifier.height(60.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Button(
+                    onClick = { onRoleSelected("PASSENGER") },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF1C1C1C),
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("Passenger")
+                }
+                Button(
+                    onClick = { onRoleSelected("DRIVER") },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF1C1C1C),
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("Driver")
+                }
+            }
+        }
     }
 }
+
+
+
 
 @Composable
 fun Step2_UserRegistrationForm(
