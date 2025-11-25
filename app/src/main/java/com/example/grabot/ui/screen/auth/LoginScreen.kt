@@ -32,15 +32,17 @@ fun LoginScreen(
 ) {
 
     var username by remember {
-        mutableStateOf("")
+        mutableStateOf("Isaac")
     }
 
     var password by remember {
-        mutableStateOf("")
+        mutableStateOf("SecurePassword123!")
     }
 
     val authState = authViewModel.authState.observeAsState()
     val context = LocalContext.current
+
+
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -112,6 +114,42 @@ fun LoginScreen(
                 }
             }
             else -> {}
+        }
+
+        TextButton(
+            onClick = {
+                navController.navigate("passenger_dashboard")
+            }
+        ) {
+            Text("passenger_dashboard")
+        }
+        TextButton(
+            onClick = {
+                navController.navigate("passenger_profile")
+            }
+        ) {
+            Text("passenger_profile")
+        }
+        TextButton(
+            onClick = {
+                navController.navigate("passenger_booking_history")
+            }
+        ) {
+            Text("passenger_booking_history")
+        }
+        TextButton(
+            onClick = {
+                navController.navigate("passenger_create_booking")
+            }
+        ) {
+            Text("passenger_create_booking")
+        }
+        TextButton(
+            onClick = {
+                navController.navigate("passenger_booking")
+            }
+        ) {
+            Text("passenger_booking")
         }
     }
 }
