@@ -65,6 +65,7 @@ dependencies {
     implementation(libs.androidx.compose.runtime.livedata)
     implementation(libs.retrofit)
     implementation(libs.coil.compose)
+    implementation(libs.osmdroid.android)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

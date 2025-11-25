@@ -1,7 +1,9 @@
 package com.example.grabot.ui
 
+import android.preference.PreferenceManager
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -16,9 +18,18 @@ import com.example.grabot.ui.screen.passenger.PassengerCreateBookingScreen
 import com.example.grabot.ui.screen.passenger.PassengerDashboardScreen
 import com.example.grabot.ui.screen.passenger.PassengerProfileScreen
 import com.example.grabot.ui.screen.passenger.PassengerViewModel
+import org.osmdroid.config.Configuration
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
+
+    val context = LocalContext.current
+
+    // Set up the configuration for OSMdroid (important!)
+    // This is generally done once, preferably in your Application class or a setup block.
+    // For this example, we'll configure it inside the composable for simplicity,
+    // but be aware of potential performance/lifecycle issues if repeated unnecessarily.
+    Configuration.getInstance().load(context, PreferenceManager.getDefaultSharedPreferences(context))
 
     val navController = rememberNavController()
 
