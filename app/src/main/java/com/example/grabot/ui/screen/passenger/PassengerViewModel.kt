@@ -4,17 +4,14 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.model.Booking
-import com.example.grabot.ui.screen.auth.AuthState
 import kotlinx.coroutines.launch
 
 data class BookingListState(
-    val tasks: List<Booking> = emptyList(),
+    val bookings: List<Booking> = emptyList(),
     val isLoading: Boolean = false
 )
 
@@ -25,7 +22,20 @@ class PassengerViewModel : ViewModel() {
     var state by mutableStateOf(BookingListState())
         private set
 
+    fun fetchBookings() {
+        viewModelScope.launch {
+            state = state.copy(isLoading = true)
+
+            val response = grabotApi.getBookingsHistory()
+
+            if (response.isSuccessful) {
+                val bookings = response.body()
+                state = state.copy(bookings = bookings ?: emptyList(), isLoading = false)
+            } else {
+                Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
+            }
+        }
+        }
+    }
 
 
-
-}

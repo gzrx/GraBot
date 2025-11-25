@@ -123,6 +123,15 @@ fun PassengerDashboardScreen(
 
             }
         }
+
+        TextButton(
+            onClick = {
+                navController.navigate("passenger_booking_history")
+            },
+            modifier = Modifier,
+        ) {
+            Text("navigate to Bookings History")
+        }
     }
 }
 

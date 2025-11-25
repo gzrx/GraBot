@@ -1,5 +1,6 @@
 package com.example.grabot.api
 
+import com.example.grabot.model.Booking
 import com.example.grabot.ui.screen.auth.ApiBaseResponse
 import com.example.grabot.ui.screen.auth.AuthState
 import com.example.grabot.ui.screen.auth.DriverResponse
@@ -29,4 +30,8 @@ interface GraBotApi {
         @Body body: Map<String, String>
     ): Response<ApiBaseResponse<DriverResponse>>
 
+    @GET("bookings/history")
+    suspend fun getBookingsHistory(
+
+    ): Response<List<Booking>>
 }
