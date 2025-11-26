@@ -1,5 +1,6 @@
 package com.example.grabot.ui.screen.auth
 
+import com.example.grabot.model.Booking
 import com.google.gson.annotations.SerializedName
 
 data class UserInfo(
@@ -20,10 +21,15 @@ data class DriverInfo(
     val carColor: String = ""
 )
 
-data class ApiBaseResponse<T>(
+data class ApiUserResponse<T>(
     val message: String,
     val user: RegisteredUser,
     val data: T
+)
+
+data class ApiBookingResponse(
+    val message: String,
+    val booking: Booking
 )
 
 data class RegisteredUser(

@@ -14,8 +14,17 @@ data class Booking(
     val toLocationId: String,
     val distance: Float,
     val driverUsername: String?,
+    val driver: Driver?,
     val toLocation: Location?,
     val fromLocation: Location?
+)
+
+data class Driver(
+    val platNumber: String,
+    val carBrand: String,
+    val model: String,
+    val carColor: String,
+    val licenseImage: String
 )
 
 data class Location(
@@ -30,4 +39,11 @@ data class LocationSearch(
     @SerializedName("placeId")
     val id: String,
     val name: String,
+)
+
+data class BookingRequest(
+    val passengerCount: Int,
+    val fromLocationId: String,
+    val toLocationId: String,
+    val fare: Double
 )

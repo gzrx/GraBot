@@ -4,16 +4,28 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.model.Booking
+import com.google.gson.Gson
+import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
+import kotlin.String
 
 data class BookingListState(
     val bookings: List<Booking> = emptyList(),
     val isLoading: Boolean = false
 )
+
+sealed class BookingState {
+    data object Idle : BookingState()
+    data object Loading : BookingState()
+    data class Success(val booking: Booking) : BookingState()
+    data class Error(val message: String) : BookingState()
+}
+
 
 class PassengerViewModel : ViewModel() {
 
@@ -36,6 +48,38 @@ class PassengerViewModel : ViewModel() {
             }
         }
     }
+
+    var bookingState = MutableLiveData<BookingState>(BookingState.Idle)
+        private set
+
+    fun fetchBooking(id: String) {
+        viewModelScope.launch {
+
+            bookingState.value = BookingState.Loading
+
+
+            val response = grabotApi.getBooking(id)
+
+            if (response.isSuccessful) {
+                val booking = response.body()
+                bookingState.value = BookingState.Success(booking!!)
+
+            } else {
+
+                val errorMessage = try {
+                    val errorJson = response.errorBody()?.string()
+                    val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                    obj.get("message")?.asString ?: "Unexpected server error"
+                } catch (_: Exception) {
+                    "Unexpected error: ${response.code()}"
+                }
+
+                bookingState.value = BookingState.Error(errorMessage)
+                Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
+            }
+        }
+    }
+
 }
 
 

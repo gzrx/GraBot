@@ -5,10 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.ui.screen.auth.LoginScreen
 import com.example.grabot.ui.screen.auth.SignUpScreen
@@ -101,12 +103,19 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 )
             }
 
-            composable("passenger_booking_details") {
+            composable(
+                route ="passenger_booking_details/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.StringType })
+            ) {
+                backStackEntry ->
+                val id = backStackEntry.arguments?.getString("id")
+
                 PassengerBookingDetailsScreen(
                     navController = navController,
                     modifier = modifier,
                     authViewModel = authViewModel,
-                    passengerViewModel = passengerViewModel
+                    passengerViewModel = passengerViewModel,
+                    bookingId = id ?: "booking_001"
                 )
             }
 

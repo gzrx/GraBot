@@ -1,17 +1,20 @@
 package com.example.grabot.ui.screen.passenger
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.example.grabot.ui.composables.OsmMapView
 import com.example.grabot.ui.screen.auth.AuthViewModel
 
 @Composable
@@ -19,16 +22,16 @@ fun PassengerBookingDetailsScreen(
     navController: NavHostController,
     modifier: Modifier,
     authViewModel: AuthViewModel,
-    passengerViewModel: PassengerViewModel
+    passengerViewModel: PassengerViewModel,
+    bookingId: String?
 ) {
-    // States
-    var currentLocation by remember { mutableStateOf("") }
-    var destination by remember { mutableStateOf("") }
-    var price by remember { mutableStateOf(4) }
-    var passengers by remember { mutableStateOf(1) }
 
     // Booking status: "searching" or "accepted"
     var status by remember { mutableStateOf("ACCEPTED") }
+
+    LaunchedEffect(Unit) {
+        passengerViewModel.fetchBooking(bookingId?.ifEmpty { "booking_001" } ?: "booking_001" )
+    }
 
     Column(
         modifier = modifier
@@ -36,12 +39,40 @@ fun PassengerBookingDetailsScreen(
             .background(Color(0xFFF7F7F7)),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
+        val bookingState = passengerViewModel.bookingState.observeAsState()
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(315.dp)
                 .background(Color(0xFFEFEFEF))
-        )
+        ) {
+            when (val result = bookingState.value) {
+                is BookingState.Loading -> {
+                    CircularProgressIndicator()
+                }
+
+                is BookingState.Error -> {
+                    Text(text = result.message)
+                }
+
+                is BookingState.Success -> {
+                    LaunchedEffect(Unit) {
+                        Log.d("booking", "booking ${result.booking}")
+                    }
+                    OsmMapView(
+                        fromLocation = result.booking.fromLocation,
+                        toLocation = result.booking.toLocation
+                    )
+                }
+
+                else -> {
+                    OsmMapView()
+                }
+            }
+
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -53,21 +84,58 @@ fun PassengerBookingDetailsScreen(
         ) {
 
             Text("Current Location", fontWeight = FontWeight.SemiBold)
-            Text("KPZ", modifier = Modifier.padding(bottom = 16.dp))
+            when(val result = bookingState.value) {
+                is BookingState.Success -> {
+                    Text(result.booking.fromLocation!!.name, modifier = Modifier.padding(bottom = 16.dp))
+                }
+                else -> {
+                    Text("KPZ", modifier = Modifier.padding(bottom = 16.dp))
+                }
+            }
 
 
             Text("Destination", fontWeight = FontWeight.SemiBold)
-            Text("FSSK", modifier = Modifier.padding(bottom = 16.dp))
+            when(val result = bookingState.value) {
+                is BookingState.Success -> {
+                    Text(result.booking.toLocation!!.name, modifier = Modifier.padding(bottom = 16.dp))
+                }
+                else -> {
+                    Text("FSSK", modifier = Modifier.padding(bottom = 16.dp))
+                }
+            }
 
 
             Text("Distance", fontWeight = FontWeight.SemiBold)
-            Text("0.5 miles", modifier = Modifier.padding(bottom = 16.dp))
+            when(val result = bookingState.value) {
+                is BookingState.Success -> {
+                    Text("${result.booking.distance.toString()} km", modifier = Modifier.padding(bottom = 16.dp))
+                }
+                else -> {
+                    Text("0.5 km", modifier = Modifier.padding(bottom = 16.dp))
+                }
+            }
 
             Text("Price", fontWeight = FontWeight.SemiBold)
-            Text("RM $price", modifier = Modifier.padding(bottom = 16.dp))
+            when(val result = bookingState.value) {
+                is BookingState.Success -> {
+                    Text("RM ${result.booking.fare}", modifier = Modifier.padding(bottom = 16.dp))
+                }
+                else -> {
+                    Text("RM ?", modifier = Modifier.padding(bottom = 16.dp))
+                }
+            }
+
 
             Text("Passenger", fontWeight = FontWeight.SemiBold)
-            Text("$passengers people", modifier = Modifier.padding(bottom = 24.dp))
+            when(val result = bookingState.value) {
+                is BookingState.Success -> {
+                    Text("${result.booking.passengerCount} people", modifier = Modifier.padding(bottom = 24.dp))
+                }
+                else -> {
+
+                    Text("? people", modifier = Modifier.padding(bottom = 24.dp))
+                }
+            }
 
             if (status == "SEARCHING") {
                 Box(
@@ -82,7 +150,6 @@ fun PassengerBookingDetailsScreen(
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                // Cancel Button
                 OutlinedButton(
                     onClick = { status = "cancelled" },
                     modifier = Modifier
