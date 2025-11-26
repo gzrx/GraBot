@@ -24,7 +24,18 @@ data class Driver(
     val carBrand: String,
     val model: String,
     val carColor: String,
-    val licenseImage: String
+    val licenseImage: String,
+    val user: User?
+)
+
+data class User(
+    val username: String,
+    val name: String,
+    val email: String,
+    val userRole: String,
+    val phone: String,
+    val createdAt: String,
+    val profileImageUrl: String
 )
 
 data class Location(

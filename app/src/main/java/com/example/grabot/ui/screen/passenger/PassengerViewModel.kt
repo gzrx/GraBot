@@ -95,6 +95,43 @@ class PassengerViewModel : ViewModel() {
             }
         }
     }
+
+    fun canceledBooking(id: String) {
+        viewModelScope.launch {
+
+            try {
+
+
+                bookingState.value = BookingState.Loading
+
+
+                val response = grabotApi.canceledBooking(id)
+
+                if (response.isSuccessful) {
+                    val booking = response.body()!!.booking
+                    bookingState.value = BookingState.Success(booking)
+
+                } else {
+
+                    val errorMessage = try {
+                        val errorJson = response.errorBody()?.string()
+                        val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                        obj.get("message")?.asString ?: "Unexpected server error"
+                    } catch (_: Exception) {
+                        "Unexpected error: ${response.code()}"
+                    }
+
+                    bookingState.value = BookingState.Error(errorMessage)
+                    Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
+                }
+            } catch (e: Exception) {
+                bookingState.value = BookingState.Error(
+                    e.message ?: "Network error occurred"
+                )
+
+            }
+        }
+    }
 }
 
 

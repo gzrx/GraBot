@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -20,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
@@ -36,10 +38,10 @@ fun PassengerBookingDetailsScreen(
 ) {
 
     // Booking status: "searching" or "accepted"
-    var status by remember { mutableStateOf("ACCEPTED") }
+
 
     LaunchedEffect(Unit) {
-        passengerViewModel.fetchBooking(bookingId?.ifEmpty { "booking_001" } ?: "booking_001" )
+        passengerViewModel.fetchBooking(bookingId?.ifEmpty { "booking_001" } ?: "booking_001")
     }
 
     Column(
@@ -51,10 +53,11 @@ fun PassengerBookingDetailsScreen(
 
         val bookingState = passengerViewModel.bookingState.observeAsState()
 
+
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(315.dp)
+                .height(280.dp)
                 .background(Color(0xFFEFEFEF))
         ) {
             when (val result = bookingState.value) {
@@ -95,7 +98,7 @@ fun PassengerBookingDetailsScreen(
                 .padding(20.dp)
         ) {
 
-            when(val result = bookingState.value) {
+            when (val result = bookingState.value) {
                 is BookingState.Success -> {
                     OutlinedTextField(
                         value = result.booking.fromLocation!!.name,
@@ -104,7 +107,16 @@ fun PassengerBookingDetailsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 12.dp),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(14.dp),
+                        enabled = false,
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledBorderColor = Color.Black,
+                            disabledTextColor = Color.Black,
+                            disabledLabelColor = Color.Black,
+                            unfocusedBorderColor = Color.Black,
+                            focusedBorderColor = Color.Black,
+                        )
                     )
                     OutlinedTextField(
                         value = result.booking.toLocation!!.name,
@@ -113,9 +125,19 @@ fun PassengerBookingDetailsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 20.dp),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(14.dp),
+                        enabled = false,
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledBorderColor = Color.Black,
+                            disabledTextColor = Color.Black,
+                            disabledLabelColor = Color.Black,
+                            unfocusedBorderColor = Color.Black,
+                            focusedBorderColor = Color.Black,
+                        )
                     )
                 }
+
                 else -> {
                     OutlinedTextField(
                         value = "KPZ",
@@ -124,7 +146,14 @@ fun PassengerBookingDetailsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 12.dp),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledBorderColor = Color.LightGray,
+                            disabledTextColor = Color.LightGray,
+                            disabledLabelColor = Color.Gray,
+                            unfocusedBorderColor = Color.Gray,
+                            focusedBorderColor = Color.Black,
+                        )
                     )
                     OutlinedTextField(
                         value = "FSSK",
@@ -133,37 +162,25 @@ fun PassengerBookingDetailsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 20.dp),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(14.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            disabledBorderColor = Color.LightGray,
+                            disabledTextColor = Color.LightGray,
+                            disabledLabelColor = Color.Gray,
+                            unfocusedBorderColor = Color.Gray,
+                            focusedBorderColor = Color.Black,
+                        )
                     )
                 }
             }
 
-            OutlinedTextField(
-                value = "KPZ",
-                onValueChange = {},
-                leadingIcon = { Icon(Icons.Default.Person, null) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp),
-                shape = RoundedCornerShape(14.dp)
-            )
-
-            OutlinedTextField(
-                value = "FSSK",
-                onValueChange = {},
-                leadingIcon = { Icon(Icons.Default.LocationOn, null) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 20.dp),
-                shape = RoundedCornerShape(14.dp)
-            )
-
-            when(val result = bookingState.value) {
+            when (val result = bookingState.value) {
                 is BookingState.Success -> {
                     DetailRow("Price", "RM ${result.booking.fare}")
                     DetailRow("Distance", "${result.booking.distance} km")
                     DetailRow("Passenger", "${result.booking.passengerCount} people")
                 }
+
                 else -> {
                     DetailRow("Price", "RM ?")
                     DetailRow("Distance", "? km")
@@ -175,126 +192,162 @@ fun PassengerBookingDetailsScreen(
 
             Spacer(Modifier.height(10.dp))
             HorizontalDivider(thickness = 1.dp, color = Color(0xFFE0E0E0))
-            Spacer(Modifier.height(16.dp))
-            if (status == "SEARCHING") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Color(0xFFF0F0F0),
-                            RoundedCornerShape(14.dp)
-                        )
-                        .padding(18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        "Searching for driver...",
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 15.sp
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    SearchingDots()
-                }
+            Spacer(Modifier.height(10.dp))
+            when (val result = bookingState.value) {
+                is BookingState.Success -> {
+                    when (result.booking.status) {
+                        "SEARCHING" -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        Color(0xFFF0F0F0),
+                                        RoundedCornerShape(14.dp)
+                                    )
+                                    .padding(18.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    "Searching for driver...",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 15.sp
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                SearchingDots()
+                            }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                            Spacer(modifier = Modifier.height(20.dp))
 
-                OutlinedButton(
-                    onClick = { status = "CANCELLED" },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    border = BorderStroke(2.dp, Color.Red),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Color.White,
-                        contentColor = Color.Red
-                    )
-                ) {
-                    Text("Cancel Booking", fontWeight = FontWeight.SemiBold)
-                }
-            }
+                            OutlinedButton(
+                                onClick = { passengerViewModel.canceledBooking(result.booking.bookId) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp),
+                                border = BorderStroke(2.dp, Color.Red),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = Color.White,
+                                    contentColor = Color.Red
+                                )
+                            ) {
+                                Text("Cancel Booking", fontWeight = FontWeight.SemiBold)
+                            }
+                        }
 
-            if (status == "ACCEPTED") {
+                        "ACCEPTED" -> {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color(0xFFF5F5F5), RoundedCornerShape(14.dp))
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color(0xFFF5F5F5), RoundedCornerShape(14.dp))
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                                Column(
+                                    verticalArrangement = Arrangement.Top,
+                                ) {
+                                    Text(
+                                        text = "Driver",
+                                        fontWeight = FontWeight.Normal,
+                                        color = Color.Black,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.width(65.dp)
+                                    )
 
-                    Text(
-                        "Driver",
-                        fontWeight = FontWeight.Normal,
-                        color = Color.Black,
-                        modifier = Modifier.weight(0.7f)
-                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(65.dp)
+                                            .clip(CircleShape)
+                                            .background(Color.LightGray)
+                                    )
+                                }
 
-                    Box(
-                        modifier = Modifier
-                            .size(55.dp)
-                            .clip(CircleShape)
-                            .background(Color.LightGray)
-                    )
 
-                    Spacer(modifier = Modifier.width(12.dp))
 
-                    Column(
-                        modifier = Modifier.weight(2f)
-                    ) {
+                                Spacer(modifier = Modifier.width(12.dp))
 
-                        Text(
-                            "Afiqah Syafinas",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp
-                        )
+                                Column(
+                                    modifier = Modifier.weight(2f)
+                                ) {
 
-                        Text(
-                            "VNF 847 | Silver Merc AMG",
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 13.sp
-                        )
+                                    Text(
+                                        text = result.booking.driver?.user?.name ?: "Test Driver",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 16.sp
+                                    )
 
-                        Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        "${result.booking.driver?.platNumber ?: "ABC123"} | ${result.booking.driver?.carBrand} ${result.booking.driver?.model}",
+                                        fontWeight = FontWeight.Medium,
+                                        fontSize = 13.sp
+                                    )
 
-                        Text(
-                            "April 3, 2022 | 08:00 AM",
-                            fontSize = 12.sp,
-                            color = Color.Gray
-                        )
+                                    Spacer(modifier = Modifier.height(2.dp))
 
-                        Text(
-                            "Tel: 011-31072155",
-                            fontSize = 12.sp,
-                            color = Color.Gray
-                        )
+                                    Text(
+                                        "April 3, 2022 | 08:00 AM",
+                                        fontSize = 12.sp,
+                                        color = Color.Gray
+                                    )
+
+                                    Text(
+                                        "Tel: ${result.booking.driver?.user?.phone}",
+                                        fontSize = 12.sp,
+                                        color = Color.Gray
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(24.dp))
+
+                            OutlinedButton(
+                                onClick = { passengerViewModel.canceledBooking(result.booking.bookId) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp),
+                                border = BorderStroke(2.dp, Color.Red),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = Color.White,
+                                    contentColor = Color.Red
+                                )
+                            ) {
+                                Text("Cancel Booking", fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+
+                        "CANCELED" -> {
+                            OutlinedButton(
+                                onClick = { passengerViewModel.canceledBooking(result.booking.bookId) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(50.dp),
+                                enabled = false,
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    disabledContainerColor = Color.LightGray,
+                                    disabledContentColor = Color.White
+                                )
+                            ) {
+                                Text("Booking Canceled", fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+
                     }
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
 
-                OutlinedButton(
-                    onClick = { status = "CANCELLED" },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    border = BorderStroke(2.dp, Color.Red),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Color.White,
-                        contentColor = Color.Red
-                    )
-                ) {
-                    Text("Cancel Booking", fontWeight = FontWeight.SemiBold)
+
+                else -> {
+
                 }
+
+
             }
-
-
         }
+
     }
 }
-
 @Composable
 fun SearchingDots() {
     val dot1 = rememberInfiniteTransition().animateFloat(
