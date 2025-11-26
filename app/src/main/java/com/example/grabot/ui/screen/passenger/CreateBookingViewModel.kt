@@ -1,0 +1,230 @@
+package com.example.grabot.ui.screen.passenger
+
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.grabot.api.RetrofitInstance
+import com.example.grabot.model.Location
+import com.example.grabot.model.LocationSearch
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.launch
+
+sealed class LocationSearchState {
+    data object Idle : LocationSearchState()
+    data object Loading : LocationSearchState()
+    data class Success(val location: Location?) : LocationSearchState()
+    data class Error(val message: String) : LocationSearchState()
+}
+
+sealed class LocationAutocompleteState {
+    data object Idle : LocationAutocompleteState()
+    data object Loading : LocationAutocompleteState()
+    data object Success : LocationAutocompleteState()
+    data class Error(val message: String) : LocationAutocompleteState()
+}
+
+@OptIn(FlowPreview::class)
+class CreateBookingViewModel : ViewModel() {
+
+    private var skipNextSearch = false
+
+    private val api = RetrofitInstance.grabotApi
+
+    private val _fromDestinationQuery = MutableStateFlow("")
+    val fromDestinationQuery = _fromDestinationQuery.asStateFlow()
+
+    private val _toDestinationQuery = MutableStateFlow("")
+    val toDestinationQuery = _toDestinationQuery.asStateFlow()
+
+    var fromLocation by mutableStateOf<Location?>(null)
+    var toLocation by mutableStateOf<Location?>(null)
+
+    val fromSuggestions = MutableStateFlow(emptyList<LocationSearch>())
+    val toSuggestions = MutableStateFlow(emptyList<LocationSearch>())
+
+    fun onfromDestinationQueryChange(newValue: String) {
+        _fromDestinationQuery.value = newValue
+    }
+
+    fun ontoDestinationQueryChange(newValue: String) {
+        _toDestinationQuery.value = newValue
+    }
+
+    init {
+        viewModelScope.launch {
+            fromDestinationQuery
+                .debounce(2000)
+                .collectLatest { q ->
+                    if (q.isBlank()) {
+                        fromSuggestions.value = emptyList()
+                    } else {
+                        loadSuggestions(q,fromSuggestions)
+                        Log.d("booking", "fromLocation query")
+                    }
+                }
+
+        }
+        viewModelScope.launch {
+            toDestinationQuery
+                .debounce(2000)
+                .collectLatest { q ->
+                    if (q.isBlank()) {
+                        toSuggestions.value = emptyList()
+                    } else {
+                        loadSuggestions(q,toSuggestions)
+                        Log.d("booking", "toLocation query")
+                    }
+                }
+        }
+
+    }
+
+    private val _locationAutocompletehState = MutableLiveData<LocationAutocompleteState>(
+        LocationAutocompleteState.Idle)
+
+    private fun loadSuggestions(q: String, suggestions: MutableStateFlow<List<LocationSearch>>) {
+
+        if (skipNextSearch) {
+            skipNextSearch = false
+            return
+        }
+
+        viewModelScope.launch {
+
+            try {
+
+
+                _locationAutocompletehState.value = LocationAutocompleteState.Loading
+                val response = api.getAutocompleteLocation(q)
+
+                if (response.isSuccessful && response.body() != null) {
+                    val locations = response.body() ?: emptyList()
+                    suggestions.value = locations
+                    _locationAutocompletehState.value = LocationAutocompleteState.Success
+                } else {
+                    val errorMessage = try {
+                        val errorJson = response.errorBody()?.string()
+                        val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                        obj.get("message")?.asString ?: "Unexpected server error"
+                    } catch (_: Exception) {
+                        "Unexpected error: ${response.code()}"
+                    }
+
+                    _locationAutocompletehState.value = LocationAutocompleteState.Error(errorMessage)
+                }
+
+            } catch (e: Exception) {
+                _locationAutocompletehState.value = LocationAutocompleteState.Error(
+                    e.message ?: "Network error occurred"
+                )
+            }
+
+        }
+    }
+
+    private val _locationSearchState = MutableLiveData<LocationSearchState>(LocationSearchState.Idle)
+    val locationSearchState: LiveData<LocationSearchState> = _locationSearchState
+
+    fun onSuggestionfromSelected(value: LocationSearch) {
+        skipNextSearch = true
+        _fromDestinationQuery.value = value.name
+
+
+
+        viewModelScope.launch {
+
+            try {
+
+                Log.d("booking", "Search Location ${value.id}")
+
+
+                _locationSearchState.value = LocationSearchState.Loading
+                val response = api.getLocation(value.id, value.name)
+                Log.d("booking", "Get response ${response.code()}")
+
+                if (response.isSuccessful && response.body() != null) {
+                    Log.d("booking", "Get response ${response.body().toString()}")
+                    val location = response.body() ?: Location(
+                        id="ChIJ23spoz7JzTERTLpGqb9ZAd4",
+                        name="Kolej Tun Hussein Onn, Bandar Baru Bangi, Selangor",
+                        latitude = 2.9301847, longitude = 101.7796167
+                    )
+                    fromLocation = location
+                    _locationSearchState.value = LocationSearchState.Success(location)
+                    Log.d("booking", "Get response ${_locationSearchState.value::class.simpleName}")
+                } else {
+                    val errorMessage = try {
+                        val errorJson = response.errorBody()?.string()
+                        val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                        obj.get("message")?.asString ?: "Unexpected server error"
+                    } catch (_: Exception) {
+                        "Unexpected error: ${response.code()}"
+                    }
+
+                    _locationSearchState.value = LocationSearchState.Error(errorMessage)
+                }
+
+            } catch (e: Exception) {
+                _locationSearchState.value = LocationSearchState.Error(
+                    e.message ?: "Network error occurred"
+                )
+            }
+
+        }
+    }
+
+    fun onSuggestiontoSelected(value: LocationSearch) {
+        skipNextSearch = true
+        _toDestinationQuery.value = value.name
+
+
+        viewModelScope.launch {
+
+            try {
+
+
+                _locationSearchState.value = LocationSearchState.Loading
+                val response = api.getLocation(value.id, null)
+
+                if (response.isSuccessful && response.body() != null) {
+                    val location = response.body() ?: Location(
+                        id="ChIJ23spoz7JzTERTLpGqb9ZAd4",
+                        name="Kolej Tun Hussein Onn, Bandar Baru Bangi, Selangor",
+                        latitude = 2.9301847, longitude = 101.7796167
+                    )
+                    toLocation = location
+                    _locationSearchState.value = LocationSearchState.Success(location)
+                } else {
+                    val errorMessage = try {
+                        val errorJson = response.errorBody()?.string()
+                        val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                        obj.get("message")?.asString ?: "Unexpected server error"
+                    } catch (_: Exception) {
+                        "Unexpected error: ${response.code()}"
+                    }
+
+                    _locationSearchState.value = LocationSearchState.Error(errorMessage)
+                }
+
+            } catch (e: Exception) {
+                _locationSearchState.value = LocationSearchState.Error(
+                    e.message ?: "Network error occurred"
+                )
+            }
+
+        }
+    }
+
+
+}

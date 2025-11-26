@@ -1,5 +1,7 @@
 package com.example.grabot.model
 
+import com.google.gson.annotations.SerializedName
+
 
 data class Booking(
     val bookId: String,
@@ -22,4 +24,10 @@ data class Location(
     val latitude: Double,
     val longitude: Double
 
+)
+
+data class LocationSearch(
+    @SerializedName("placeId")
+    val id: String,
+    val name: String,
 )
