@@ -8,7 +8,8 @@ data class UserInfo(
     val username: String = "",
     val password: String = "",
     val mobilePhone: String = "",
-    val email: String = ""
+    val email: String = "",
+    val profileImageUrl: String = "",
 )
 
 data class DriverInfo(

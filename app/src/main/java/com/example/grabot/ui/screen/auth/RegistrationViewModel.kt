@@ -1,6 +1,5 @@
 package com.example.grabot.ui.screen.auth
 
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,7 +11,6 @@ import com.example.grabot.api.RetrofitInstance
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
-import retrofit2.Response
 
 sealed class RegisterState {
     data object Idle : RegisterState()
@@ -94,7 +92,8 @@ class RegistrationViewModel : ViewModel() {
                     "email" to email,
                     "name" to name,
                     "phone" to phone,
-                    "password" to password
+                    "password" to password,
+                    "profileImageUrl" to "photos/c35c569c-76ec-4578-947f-eb92012a54ad.png"
                 )
 
                 _registerState.value = RegisterState.Loading
@@ -109,7 +108,7 @@ class RegistrationViewModel : ViewModel() {
                         val errorJson = response.errorBody()?.string()
                         val obj = Gson().fromJson(errorJson, JsonObject::class.java)
                         obj.get("message")?.asString ?: "Unexpected server error"
-                    } catch (e: Exception) {
+                    } catch (_: Exception) {
                         "Unexpected error: ${response.code()}"
                     }
 
