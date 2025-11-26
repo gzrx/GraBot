@@ -2,6 +2,7 @@ package com.example.grabot.ui.screen.passenger
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
@@ -10,7 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,7 +26,6 @@ import androidx.navigation.NavHostController
 import com.example.grabot.model.Booking
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.utils.TimeParser
-import java.util.Locale
 
 @Composable
 fun PassengerDashboardScreen(
@@ -115,7 +114,7 @@ fun PassengerDashboardScreen(
             ) {
 
                 passengerViewModel.state.bookings.forEach { ride ->
-                    RideRow(ride)
+                    RideRow(ride, navController)
                     Spacer(modifier = Modifier.height(8.dp))
                 }
 
@@ -141,7 +140,10 @@ fun PassengerDashboardScreen(
 }
 
 @Composable
-fun RideRow(booking: Booking) {
+fun RideRow(
+    booking: Booking,
+    navController: NavHostController
+) {
 
 
 
@@ -150,6 +152,11 @@ fun RideRow(booking: Booking) {
             .fillMaxWidth()
             .background(Color(0xFFF3F3F3), RoundedCornerShape(12.dp))
             .padding(vertical = 8.dp)
+            .clickable(
+                onClick = {
+                    navController.navigate("passenger_booking_details/${booking.bookId}")
+                }
+            )
     ) {
         Row(
             modifier = Modifier

@@ -1,5 +1,6 @@
 package com.example.grabot.ui.screen.passenger
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +41,6 @@ fun PassengerBookingHistoryScreen(
     passengerViewModel: PassengerViewModel
 ) {
 
-    // Fetch bookings when the screen is first composed
     LaunchedEffect(Unit) {
         passengerViewModel.fetchBookings()
     }
@@ -71,7 +71,12 @@ fun PassengerBookingHistoryScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(passengerViewModel.state.bookings) { booking ->
-                    BookingHistoryItem(booking = booking)
+                    BookingHistoryItem(
+                        booking = booking,
+                        onClick = {
+                            navController.navigate("passenger_booking_details/${booking.bookId}")
+                        }
+                    )
                 }
             }
         }
@@ -79,9 +84,16 @@ fun PassengerBookingHistoryScreen(
 }
 
 @Composable
-fun BookingHistoryItem(booking: Booking) {
+fun BookingHistoryItem(
+    booking: Booking,
+    onClick: () -> Unit = {}
+) {
     Card(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(
+                onClick = onClick
+            )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(

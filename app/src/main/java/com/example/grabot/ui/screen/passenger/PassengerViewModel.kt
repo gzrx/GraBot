@@ -36,15 +36,22 @@ class PassengerViewModel : ViewModel() {
 
     fun fetchBookings(limit: Int? = null) {
         viewModelScope.launch {
-            state = state.copy(isLoading = true)
 
-            val response = grabotApi.getBookingsHistory(limit)
+            try {
 
-            if (response.isSuccessful) {
-                val bookings = response.body()
-                state = state.copy(bookings = bookings ?: emptyList(), isLoading = false)
-            } else {
-                Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
+
+                state = state.copy(isLoading = true)
+
+                val response = grabotApi.getBookingsHistory(limit)
+
+                if (response.isSuccessful) {
+                    val bookings = response.body()
+                    state = state.copy(bookings = bookings ?: emptyList(), isLoading = false)
+                } else {
+                    Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
+                }
+            } catch (e: Exception) {
+                Log.e("PassengerViewModel", "Error fetching bookings: ${e.message}")
             }
         }
     }
@@ -55,31 +62,39 @@ class PassengerViewModel : ViewModel() {
     fun fetchBooking(id: String) {
         viewModelScope.launch {
 
-            bookingState.value = BookingState.Loading
+            try {
 
 
-            val response = grabotApi.getBooking(id)
+                bookingState.value = BookingState.Loading
 
-            if (response.isSuccessful) {
-                val booking = response.body()
-                bookingState.value = BookingState.Success(booking!!)
 
-            } else {
+                val response = grabotApi.getBooking(id)
 
-                val errorMessage = try {
-                    val errorJson = response.errorBody()?.string()
-                    val obj = Gson().fromJson(errorJson, JsonObject::class.java)
-                    obj.get("message")?.asString ?: "Unexpected server error"
-                } catch (_: Exception) {
-                    "Unexpected error: ${response.code()}"
+                if (response.isSuccessful) {
+                    val booking = response.body()
+                    bookingState.value = BookingState.Success(booking!!)
+
+                } else {
+
+                    val errorMessage = try {
+                        val errorJson = response.errorBody()?.string()
+                        val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                        obj.get("message")?.asString ?: "Unexpected server error"
+                    } catch (_: Exception) {
+                        "Unexpected error: ${response.code()}"
+                    }
+
+                    bookingState.value = BookingState.Error(errorMessage)
+                    Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
                 }
+            } catch (e: Exception) {
+                bookingState.value = BookingState.Error(
+                    e.message ?: "Network error occurred"
+                )
 
-                bookingState.value = BookingState.Error(errorMessage)
-                Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
             }
         }
     }
-
 }
 
 
