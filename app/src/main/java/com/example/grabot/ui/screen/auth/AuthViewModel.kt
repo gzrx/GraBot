@@ -55,7 +55,7 @@ class AuthViewModel : ViewModel() {
                     }
                 } else {
                     _authState.value = AuthState.Error(
-                        if (response.code() == 401) "Invalid username and password" else "Unknown error"
+                        if (response.code() == 401 || response.code() == 403) "Unauthorized" else "Unknown error"
                     )
                 }
             } catch (e: Exception) {
@@ -113,12 +113,12 @@ class AuthViewModel : ViewModel() {
                     }
                 } else {
 
-                    if (response.code() == 403) {
+                    if (response.code() == 401 || response.code() == 403) {
                         GlobalVM.authViewModel.logout()
                     }
 
                     updateUserState.value = UpdateUserState.Error(
-                        if (response.code() == 401) "Invalid username and password" else "Unknown error"
+                        if (response.code() == 401 || response.code() == 403) "Unauthorized" else "Unknown error"
                     )
                 }
             } catch (e: Exception) {

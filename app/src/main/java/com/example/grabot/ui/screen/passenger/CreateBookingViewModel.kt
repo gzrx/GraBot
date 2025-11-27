@@ -135,6 +135,11 @@ class CreateBookingViewModel : ViewModel() {
                     suggestions.value = locations
                     _locationAutocompletehState.value = LocationAutocompleteState.Success
                 } else {
+
+                    if (response.code() == 401 || response.code() == 403) {
+                        GlobalVM.authViewModel.logout()
+                    }
+
                     val errorMessage = try {
                         val errorJson = response.errorBody()?.string()
                         val obj = Gson().fromJson(errorJson, JsonObject::class.java)
@@ -144,9 +149,7 @@ class CreateBookingViewModel : ViewModel() {
                     }
 
                     _locationAutocompletehState.value = LocationAutocompleteState.Error(errorMessage)
-                    if(response.code() == 403){
-                        GlobalVM.authViewModel.logout()
-                    }
+
                 }
 
             } catch (e: Exception) {
@@ -189,6 +192,11 @@ class CreateBookingViewModel : ViewModel() {
                     _locationSearchState.value = LocationSearchState.Success(location)
                     Log.d("booking", "Get response ${_locationSearchState.value::class.simpleName}")
                 } else {
+
+                    if (response.code() == 401 || response.code() == 403) {
+                        GlobalVM.authViewModel.logout()
+                    }
+
                     val errorMessage = try {
                         val errorJson = response.errorBody()?.string()
                         val obj = Gson().fromJson(errorJson, JsonObject::class.java)
@@ -198,9 +206,7 @@ class CreateBookingViewModel : ViewModel() {
                     }
 
                     _locationSearchState.value = LocationSearchState.Error(errorMessage)
-                    if(response.code() == 403){
-                        GlobalVM.authViewModel.logout()
-                    }
+
                 }
 
             } catch (e: Exception) {
@@ -235,6 +241,11 @@ class CreateBookingViewModel : ViewModel() {
                     _locationSearchState.value = LocationSearchState.Success(location)
                     calculateBooking()
                 } else {
+
+                    if (response.code() == 401 || response.code() == 403) {
+                        GlobalVM.authViewModel.logout()
+                    }
+
                     val errorMessage = try {
                         val errorJson = response.errorBody()?.string()
                         val obj = Gson().fromJson(errorJson, JsonObject::class.java)
@@ -244,9 +255,7 @@ class CreateBookingViewModel : ViewModel() {
                     }
 
                     _locationSearchState.value = LocationSearchState.Error(errorMessage)
-                    if(response.code() == 403){
-                        GlobalVM.authViewModel.logout()
-                    }
+
                 }
 
             } catch (e: Exception) {
@@ -289,6 +298,11 @@ class CreateBookingViewModel : ViewModel() {
                 if (response.isSuccessful && response.body() != null) {
                     createBookingState.value = CreateBookingState.Success(response.body()!!.booking)
                 } else {
+
+                    if(response.code() == 401 || response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
+
                     val errorMessage = try {
                         val errorJson = response.errorBody()?.string()
                         val obj = Gson().fromJson(errorJson, JsonObject::class.java)
@@ -298,9 +312,7 @@ class CreateBookingViewModel : ViewModel() {
                     }
 
                     createBookingState.value = CreateBookingState.Error(errorMessage)
-                    if(response.code() == 403){
-                        GlobalVM.authViewModel.logout()
-                    }
+
                 }
 
             } catch (e: Exception) {
@@ -335,13 +347,18 @@ class CreateBookingViewModel : ViewModel() {
 
 
             try {
-                createBookingState.value = CreateBookingState.Loading
+                calculateBookingState.value = CalculateBookingState.Loading
 
                 val response = api.getCalculate(fromLocation!!.id, toLocation!!.id)
                 if (response.isSuccessful && response.body() != null) {
                     calculateBookingState.value = CalculateBookingState.Success(response.body()!!)
                     price.value = response.body()!!.recommendedPrice.toInt()
                 } else {
+
+                    if (response.code() == 401 || response.code() == 403) {
+                        GlobalVM.authViewModel.logout()
+                    }
+
                     val errorMessage = try {
                         val errorJson = response.errorBody()?.string()
                         val obj = Gson().fromJson(errorJson, JsonObject::class.java)
@@ -351,9 +368,7 @@ class CreateBookingViewModel : ViewModel() {
                     }
 
                     calculateBookingState.value = CalculateBookingState.Error(errorMessage)
-                    if(response.code() == 403){
-                        GlobalVM.authViewModel.logout()
-                    }
+
                 }
 
             } catch (e: Exception) {

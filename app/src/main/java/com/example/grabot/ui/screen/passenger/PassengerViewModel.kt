@@ -49,7 +49,7 @@ class PassengerViewModel : ViewModel() {
                     val bookings = response.body()
                     state = state.copy(bookings = bookings ?: emptyList(), isLoading = false)
                 } else {
-                    if(response.code() == 401){
+                    if(response.code() == 401 || response.code() == 403){
                         GlobalVM.authViewModel.logout()
                     }
                     Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
@@ -93,7 +93,7 @@ class PassengerViewModel : ViewModel() {
                     bookingState.value = BookingState.Error(errorMessage)
                     Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
 
-                    if(response.code() == 401){
+                    if(response.code() == 401 || response.code() == 403){
                         GlobalVM.authViewModel.logout()
                     }
                 }
@@ -123,6 +123,10 @@ class PassengerViewModel : ViewModel() {
 
                 } else {
 
+                    if(response.code() == 401 || response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
+
                     val errorMessage = try {
                         val errorJson = response.errorBody()?.string()
                         val obj = Gson().fromJson(errorJson, JsonObject::class.java)
@@ -134,9 +138,7 @@ class PassengerViewModel : ViewModel() {
                     bookingState.value = BookingState.Error(errorMessage)
                     Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
 
-                    if(response.code() == 401){
-                        GlobalVM.authViewModel.logout()
-                    }
+
                 }
             } catch (e: Exception) {
                 bookingState.value = BookingState.Error(
