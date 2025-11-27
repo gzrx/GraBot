@@ -102,18 +102,5 @@ fun LoginScreen(
                 )
             }
         }
-
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-
-
-        TextButton(onClick = { navController.navigate("passenger_dashboard") }) { Text("passenger_dashboard") }
-        TextButton(onClick = { navController.navigate("passenger_profile") }) { Text("passenger_profile") }
-        TextButton(onClick = { navController.navigate("passenger_booking_history") }) { Text("passenger_booking_history") }
-        TextButton(onClick = { navController.navigate("passenger_booking_details/") }) { Text("passenger_booking_details") }
-
-        TextButton(onClick = { navController.navigate("passenger_create_booking") }) { Text("passenger_create_booking") }
-        TextButton(onClick = { navController.navigate("passenger_booking") }) { Text("passenger_booking") }
     }
 }
