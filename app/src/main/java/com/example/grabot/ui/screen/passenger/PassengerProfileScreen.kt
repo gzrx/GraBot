@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,11 +24,13 @@ import androidx.compose.material.icons.filled.Create
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,7 +47,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
+import com.example.grabot.GlobalVM
+import com.example.grabot.ui.screen.auth.AuthState
 import com.example.grabot.ui.screen.auth.AuthViewModel
 
 @Composable
@@ -93,16 +99,25 @@ fun PassengerProfileScreen(
 ) {
     var isEditing by remember { mutableStateOf(false) }
 
+    val authState = GlobalVM.authViewModel.authState.observeAsState()
+    val user = (authState.value as AuthState.Success).user
+
     var isUsernameEditable by remember { mutableStateOf(false) }
     var isEmailEditable by remember { mutableStateOf(false) }
     var isPhoneEditable by remember { mutableStateOf(false) }
 
-    var name by remember { mutableStateOf("Aiman Tino") }
-    var username by remember { mutableStateOf("aimanttno") }
-    var email by remember { mutableStateOf("aimantino@example.com") }
-    var phone by remember { mutableStateOf("01133101765") }
+    var name by remember { mutableStateOf(user.name) }
+    var username by remember { mutableStateOf(user.username) }
+    var email by remember { mutableStateOf(user.email) }
+    var phone by remember { mutableStateOf(user.phone) }
 
     var profileImageUri by remember { mutableStateOf<Uri?>(null) }
+
+
+
+
+
+
 
 
     Column(
@@ -122,7 +137,7 @@ fun PassengerProfileScreen(
         Divider(color = Color.LightGray, thickness = 3.dp)
         Spacer(modifier = Modifier.height(24.dp))
         Text(
-            text = name,
+            text = user.name,
             fontSize = 24.sp,
             fontWeight = FontWeight.SemiBold,
             color = Color.DarkGray,
@@ -131,17 +146,15 @@ fun PassengerProfileScreen(
 
         Box(
             contentAlignment = Alignment.BottomEnd,
-            modifier = Modifier.size(120.dp)
+            modifier = Modifier
+                .size(200.dp)
+                .clip(CircleShape)
+                .border(2.dp, Color.Black, CircleShape)
         ) {
-
-            ImagePicker(
-
-                onImageSelected = {
-                    (Icons.Default.Create)
-                },
-                shape = RoundedCornerShape(8.dp),
-                size = 200.dp,
-                isClickable = isEditing
+            AsyncImage(
+                model = "https://128.199.120.76/${user.profileImageUrl}",
+                contentDescription = "Selected Image",
+                contentScale = ContentScale.Crop,
             )
         }
 
@@ -152,36 +165,40 @@ fun PassengerProfileScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            if (isUsernameEditable) {
-                OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
-                    label = { Text("Username") },
-                    singleLine = true,
-                    textStyle = TextStyle(fontSize = 12.sp, color = Color.Black),
-                    modifier = Modifier.weight(1f)
-                )
-            } else {
+//            if (isUsernameEditable) {
+//                OutlinedTextField(
+//                    value = username,
+//                    onValueChange = { username = it },
+//                    label = { Text("Username") },
+//                    singleLine = true,
+//                    textStyle = TextStyle(fontSize = 12.sp, color = Color.Black),
+//                    modifier = Modifier.weight(1f)
+//                )
+//            } else {
                 Text(
                     text = username,
                     fontSize = 12.sp,
                     color = Color.DarkGray,
                     modifier = Modifier.weight(1f)
                 )
-            }
-            if (isEditing) {
-                Icon(
-                    imageVector = Icons.Default.Create,
-                    contentDescription = "Edit Username",
-                    tint = if (isUsernameEditable) Color(0xFF4CAF50) else Color.DarkGray,
-                    modifier = Modifier
-                        .padding(start = 8.dp)
-                        .clickable { isUsernameEditable = !isUsernameEditable }
-                )
-            }
+//            }
+//            if (isEditing) {
+//                Icon(
+//                    imageVector = Icons.Default.Create,
+//                    contentDescription = "Edit Username",
+//                    tint = if (isUsernameEditable) Color(0xFF4CAF50) else Color.DarkGray,
+//                    modifier = Modifier
+//                        .padding(start = 8.dp)
+//                        .clickable { isUsernameEditable = !isUsernameEditable }
+//                )
+//            }
         }
 
-        Divider(color = Color.LightGray, thickness = 1.dp, modifier = Modifier.padding(vertical = 8.dp))
+        HorizontalDivider(
+            modifier = Modifier.padding(vertical = 8.dp),
+            thickness = 1.dp,
+            color = Color.LightGray
+        )
         Spacer(modifier = Modifier.height(8.dp))
 
         Row(

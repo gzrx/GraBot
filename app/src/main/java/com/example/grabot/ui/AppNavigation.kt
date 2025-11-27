@@ -27,6 +27,7 @@ import com.example.grabot.ui.screen.passenger.PassengerBookingDetailsScreen
 import com.example.grabot.ui.screen.passenger.PassengerBookingHistoryScreen
 import com.example.grabot.ui.screen.passenger.PassengerCreateBookingScreen
 import com.example.grabot.ui.screen.passenger.PassengerDashboardScreen
+import com.example.grabot.ui.screen.passenger.PassengerPager
 import com.example.grabot.ui.screen.passenger.PassengerProfileScreen
 import com.example.grabot.ui.screen.passenger.PassengerViewModel
 import com.example.grabot.ui.screen.passenger.TopDashboardBar
@@ -119,13 +120,12 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         navigation(
-            startDestination = "passenger_dashboard",
+            startDestination = "passenger_pager",
             route = "passenger"
         ) {
 
-
-            composable("passenger_dashboard") {
-                PassengerDashboardScreen(
+            composable("passenger_pager") {
+                PassengerPager(
                     navController = navController,
                     modifier = modifier,
                     authViewModel = authViewModel,
@@ -133,13 +133,22 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 )
             }
 
-            composable("passenger_profile") {
-                PassengerProfileScreen(
-                    navController = navController,
-                    modifier = modifier,
-                    authViewModel = authViewModel
-                )
-            }
+//            composable("passenger_dashboard") {
+//                PassengerDashboardScreen(
+//                    navController = navController,
+//                    modifier = modifier,
+//                    authViewModel = authViewModel,
+//                    passengerViewModel = passengerViewModel
+//                )
+//            }
+//
+//            composable("passenger_profile") {
+//                PassengerProfileScreen(
+//                    navController = navController,
+//                    modifier = modifier,
+//                    authViewModel = authViewModel
+//                )
+//            }
 
             composable("passenger_booking_history") {
                 PassengerBookingHistoryScreen(

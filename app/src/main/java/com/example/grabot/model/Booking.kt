@@ -1,6 +1,5 @@
 package com.example.grabot.model
 
-import com.example.grabot.ui.screen.auth.RegisteredPassenger
 import com.google.gson.annotations.SerializedName
 
 
