@@ -1,4 +1,4 @@
-package com.example.grabot.ui.component
+package com.example.grabot.ui.composables
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

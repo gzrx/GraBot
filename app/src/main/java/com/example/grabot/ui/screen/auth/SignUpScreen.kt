@@ -1,5 +1,6 @@
 package com.example.grabot.ui.screen.auth
 
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,10 +21,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import com.example.grabot.ui.component.MinimalDialog
-import com.example.grabot.ui.composables.ImagePicker
+import com.example.grabot.ui.composables.MinimalDialog
+import com.example.grabot.ui.imageUpload.imagePicker
 
 
 @Composable
@@ -34,8 +36,7 @@ fun SignUpScreen(
 ) {
     var step by remember { mutableIntStateOf(1) }
 
-    // State for Step 2
-    val vm = viewModel<RegistrationViewModel>()
+    val registrationViewModel = viewModel<RegistrationViewModel>()
 
     Column(
         modifier = modifier.fillMaxSize(),
@@ -45,20 +46,20 @@ fun SignUpScreen(
         when (step) {
             1 -> Step1_UserRoleSelection(
                 onRoleSelected = { role ->
-                    vm.userRole = role
+                    registrationViewModel.userRole = role
                     step = 2
                 }
             )
 
             2 -> Step2_UserRegistrationForm(
-                vm = vm,
+                registrationViewModel = registrationViewModel,
                 nextStep = { step = 3 },
                 backStep = { step = 1 },
                 exitRegister = { navController.popBackStack() }
             )
 
             3 -> Step3_VehicleRegistrationForm(
-                vm = vm,
+                registrationViewModel = registrationViewModel,
                 onFinish = {
                     navController.popBackStack()
                 },
@@ -93,7 +94,7 @@ fun Step1_UserRoleSelection(onRoleSelected: (String) -> Unit) {
         ) {
             Text(
                 text = "Registering as?",
-                style = MaterialTheme.typography.bodyMedium ,
+                style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(60.dp))
@@ -133,21 +134,31 @@ fun Step1_UserRoleSelection(onRoleSelected: (String) -> Unit) {
 }
 
 
-
-
 @Composable
 fun Step2_UserRegistrationForm(
-    vm: RegistrationViewModel,
+    registrationViewModel: RegistrationViewModel,
     backStep: () -> Unit,
     nextStep: () -> Unit,
     exitRegister: () -> Unit,
 ) {
+    val context = LocalContext.current
+    var showDialog by remember { mutableStateOf(false) }
+
     Text(text = "Create Your Account", fontSize = 24.sp)
     Spacer(modifier = Modifier.height(16.dp))
 
-    ImagePicker(
+    imagePicker(
+        defaultUri = registrationViewModel.profileImageUri,
         onImageSelected = {
-            // TODO: pfp upload
+            registrationViewModel.profileImageUri = it
+
+            it?.let {
+                registrationViewModel.uploadProfileImage(
+                    uri = it,
+                    context = context
+                )
+            }
+            showDialog = true
         },
         shape = CircleShape,
         size = 120.dp
@@ -155,36 +166,36 @@ fun Step2_UserRegistrationForm(
     Spacer(modifier = Modifier.height(16.dp))
 
     OutlinedTextField(
-        value = vm.userInfo.name,
-        onValueChange = { vm.updateUserInfo { copy(name = it) } },
+        value = registrationViewModel.userInfo.name,
+        onValueChange = { registrationViewModel.updateUserInfo { copy(name = it) } },
         label = { Text("Name") }
     )
     Spacer(modifier = Modifier.height(8.dp))
     OutlinedTextField(
-        value = vm.userInfo.username,
-        onValueChange = { vm.updateUserInfo { copy(username = it) } },
+        value = registrationViewModel.userInfo.username,
+        onValueChange = { registrationViewModel.updateUserInfo { copy(username = it) } },
         label = { Text("Username") })
     Spacer(modifier = Modifier.height(8.dp))
     OutlinedTextField(
-        value = vm.userInfo.password,
-        onValueChange = { vm.updateUserInfo { copy(password = it) } },
+        value = registrationViewModel.userInfo.password,
+        onValueChange = { registrationViewModel.updateUserInfo { copy(password = it) } },
         label = { Text("Password") },
         visualTransformation = PasswordVisualTransformation()
     )
     Spacer(modifier = Modifier.height(8.dp))
     OutlinedTextField(
-        value = vm.userInfo.mobilePhone,
-        onValueChange = { vm.updateUserInfo { copy(mobilePhone = it) } },
+        value = registrationViewModel.userInfo.mobilePhone,
+        onValueChange = { registrationViewModel.updateUserInfo { copy(mobilePhone = it) } },
         label = { Text("Mobile Phone") })
     Spacer(modifier = Modifier.height(8.dp))
     OutlinedTextField(
-        value = vm.userInfo.email,
-        onValueChange = { vm.updateUserInfo { copy(email = it) } },
+        value = registrationViewModel.userInfo.email,
+        onValueChange = { registrationViewModel.updateUserInfo { copy(email = it) } },
         label = { Text("Email") })
     Spacer(modifier = Modifier.height(16.dp))
 
 
-    var showDialog by remember { mutableStateOf(false) }
+
 
     Row {
         TextButton(
@@ -196,10 +207,10 @@ fun Step2_UserRegistrationForm(
         }
         Spacer(modifier = Modifier.width(16.dp))
 
-        if (vm.userRole == "PASSENGER") {
+        if (registrationViewModel.userRole == "PASSENGER") {
             Button(
                 onClick = {
-                    vm.registerPassenger()
+                    registrationViewModel.registerPassenger()
                     showDialog = true
                 }
             ) {
@@ -216,16 +227,14 @@ fun Step2_UserRegistrationForm(
         }
     }
 
-    val registerState = vm.registerState.observeAsState()
+    val registerState = registrationViewModel.registerState.observeAsState()
 
 
     if (showDialog) {
         when (val result = registerState.value) {
             is RegisterState.Loading -> {
                 MinimalDialog(
-                    onDismissRequest = {
-
-                    }
+                    onDismissRequest = {}
                 ) {
                     CircularProgressIndicator()
                 }
@@ -256,7 +265,7 @@ fun Step2_UserRegistrationForm(
 
                 MinimalDialog(
                     onDismissRequest = {
-                        showDialog = false
+                        showDialog = !showDialog
                     }
                 ) {
 
@@ -275,22 +284,83 @@ fun Step2_UserRegistrationForm(
             }
         }
 
+        val uploadState = registrationViewModel.uploadState.observeAsState()
+
+
+
+        when (val result = uploadState.value) {
+            is UploadState.Loading -> {
+                MinimalDialog(
+                    onDismissRequest = {}
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            is UploadState.Success -> {
+                MinimalDialog(
+                    onDismissRequest = { showDialog = false }
+                ) {
+                    Text(
+                        text = "Upload Successful",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    )
+                }
+
+            }
+
+            is UploadState.Error -> {
+                MinimalDialog(
+                    onDismissRequest = {
+                        showDialog = false
+                    }
+                ) {
+
+                    Text(
+                        text = "Upload Error: ${result.message}",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    )
+                }
+            }
+
+            else -> {}
+        }
 
     }
+    Log.d("register", showDialog.toString())
 }
 
 @Composable
 fun Step3_VehicleRegistrationForm(
-    vm: RegistrationViewModel,
+    registrationViewModel: RegistrationViewModel,
     onFinish: () -> Unit,
     onBack: () -> Unit
 ) {
+
+
+    var showDialog by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+
     Text(text = "Vehicle Information", fontSize = 24.sp)
     Spacer(modifier = Modifier.height(16.dp))
 
-    ImagePicker(
+    imagePicker(
         onImageSelected = {
+            registrationViewModel.licenseImageUri = it
 
+            it?.let {
+                registrationViewModel.uploadLicense(
+                    uri = it,
+                    context = context
+                )
+            }
+            showDialog = true
         },
         shape = RoundedCornerShape(8.dp),
         size = 200.dp
@@ -298,28 +368,27 @@ fun Step3_VehicleRegistrationForm(
     Spacer(modifier = Modifier.height(16.dp))
 
     OutlinedTextField(
-        value = vm.driverInfo.carBrand,
-        onValueChange = { vm.updateDriverInfo { copy(carBrand = it) } },
+        value = registrationViewModel.driverInfo.carBrand,
+        onValueChange = { registrationViewModel.updateDriverInfo { copy(carBrand = it) } },
         label = { Text("Car Brand") })
     Spacer(modifier = Modifier.height(8.dp))
     OutlinedTextField(
-        value = vm.driverInfo.carModel,
-        onValueChange = { vm.updateDriverInfo { copy(carModel = it) } },
+        value = registrationViewModel.driverInfo.carModel,
+        onValueChange = { registrationViewModel.updateDriverInfo { copy(carModel = it) } },
         label = { Text("Car Model") })
     Spacer(modifier = Modifier.height(8.dp))
     OutlinedTextField(
-        value = vm.driverInfo.carPlateNumber,
-        onValueChange = { vm.updateDriverInfo { copy(carPlateNumber = it) } },
+        value = registrationViewModel.driverInfo.carPlateNumber,
+        onValueChange = { registrationViewModel.updateDriverInfo { copy(carPlateNumber = it) } },
         label = { Text("Car Plate Number") })
     Spacer(modifier = Modifier.height(8.dp))
     OutlinedTextField(
-        value = vm.driverInfo.carColor,
-        onValueChange = { vm.updateDriverInfo { copy(carColor = it) } },
+        value = registrationViewModel.driverInfo.carColor,
+        onValueChange = { registrationViewModel.updateDriverInfo { copy(carColor = it) } },
         label = { Text("Car Color") })
     Spacer(modifier = Modifier.height(16.dp))
 
 
-    var showDialog by remember { mutableStateOf(false) }
 
     Row {
         TextButton(onClick = onBack) {
@@ -328,13 +397,13 @@ fun Step3_VehicleRegistrationForm(
         Spacer(modifier = Modifier.width(16.dp))
         Button(onClick = {
             showDialog = true
-            vm.registerDriver()
+            registrationViewModel.registerDriver()
         }) {
             Text("Register")
         }
     }
 
-    val registerState = vm.registerState.observeAsState()
+    val registerState = registrationViewModel.registerState.observeAsState()
 
 
     if (showDialog) {
@@ -392,6 +461,53 @@ fun Step3_VehicleRegistrationForm(
 
             }
         }
+
+        val uploadState = registrationViewModel.uploadState.observeAsState()
+
+        when (val result = uploadState.value) {
+            is UploadState.Loading -> {
+                MinimalDialog(
+                    onDismissRequest = {}
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            is UploadState.Success -> {
+                MinimalDialog(
+                    onDismissRequest = { showDialog = false }
+                ) {
+                    Text(
+                        text = "Upload Successful",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    )
+                }
+
+            }
+
+            is UploadState.Error -> {
+                MinimalDialog(
+                    onDismissRequest = {
+                        showDialog = false
+                    }
+                ) {
+
+                    Text(
+                        text = "Upload Error: ${result.message}",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    )
+                }
+            }
+
+            else -> {}
+        }
+        Log.d("register", showDialog.toString())
 
 
     }

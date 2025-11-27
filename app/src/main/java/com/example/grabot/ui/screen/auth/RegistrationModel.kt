@@ -4,7 +4,6 @@ import com.example.grabot.model.Booking
 import com.google.gson.annotations.SerializedName
 
 data class UserInfo(
-    val profilePictureUri: String = "",
     val name: String = "",
     val username: String = "",
     val password: String = "",
@@ -14,7 +13,7 @@ data class UserInfo(
 )
 
 data class DriverInfo(
-    val licensePictureUri: String = "",
+    val licenseImageUrl: String = "",
     val carBrand: String = "",
     val carModel: String = "",
     val carPlateNumber: String = "",

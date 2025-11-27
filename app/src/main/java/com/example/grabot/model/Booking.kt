@@ -38,18 +38,19 @@ data class User(
     val profileImageUrl: String
 )
 
+
+data class LocationSearch(
+    @SerializedName("placeId")
+    val id: String,
+    val name: String,
+)
+
 data class Location(
     val id: String,
     val name: String,
     val latitude: Double,
     val longitude: Double
 
-)
-
-data class LocationSearch(
-    @SerializedName("placeId")
-    val id: String,
-    val name: String,
 )
 
 data class BookingRequest(

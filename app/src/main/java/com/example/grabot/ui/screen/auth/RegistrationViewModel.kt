@@ -1,5 +1,7 @@
 package com.example.grabot.ui.screen.auth
 
+import android.content.Context
+import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -8,6 +10,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.grabot.api.RetrofitInstance
+import com.example.grabot.ui.imageUpload.getPartFromUri
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
@@ -19,10 +22,19 @@ sealed class RegisterState {
     data class Error(val message: String) : RegisterState()
 }
 
+sealed class UploadState {
+    object Idle: UploadState()
+    object Loading: UploadState()
+    data class Success(val message: String): UploadState()
+    data class Error(val message: String): UploadState()
+}
+
 class RegistrationViewModel : ViewModel() {
 
 
     var userRole by mutableStateOf("")
+    var profileImageUri by mutableStateOf(Uri.EMPTY)
+    var licenseImageUri by mutableStateOf(Uri.EMPTY)
 
 
     var userInfo by mutableStateOf(UserInfo())
@@ -39,6 +51,8 @@ class RegistrationViewModel : ViewModel() {
         driverInfo = driverInfo.update()
     }
 
+
+
     private val api = RetrofitInstance.grabotApi
 
     private val _registerState = MutableLiveData<RegisterState>(RegisterState.Idle)
@@ -48,6 +62,7 @@ class RegistrationViewModel : ViewModel() {
         viewModelScope.launch {
 
             // ---------- Input Validation ----------
+            val profileImageUrl = userInfo.profileImageUrl
             val username = userInfo.username.trim()
             val email = userInfo.email.trim()
             val name = userInfo.name.trim()
@@ -55,6 +70,10 @@ class RegistrationViewModel : ViewModel() {
             val password = userInfo.password
 
             when {
+                profileImageUrl.isEmpty() -> {
+                    _registerState.value = RegisterState.Error("Profile picture cannot be empty")
+                    return@launch
+                }
                 username.isEmpty() -> {
                     _registerState.value = RegisterState.Error("Username cannot be empty")
                     return@launch
@@ -93,7 +112,7 @@ class RegistrationViewModel : ViewModel() {
                     "name" to name,
                     "phone" to phone,
                     "password" to password,
-                    "profileImageUrl" to "photos/c35c569c-76ec-4578-947f-eb92012a54ad.png"
+                    "profileImageUrl" to profileImageUrl
                 )
 
                 _registerState.value = RegisterState.Loading
@@ -133,10 +152,12 @@ class RegistrationViewModel : ViewModel() {
             val name = userInfo.name.trim()
             val phone = userInfo.mobilePhone.trim()
             val password = userInfo.password
+            val profileImageUrl = userInfo.profileImageUrl.trim()
             val platNumber = driverInfo.carPlateNumber.trim()
             val carBrand = driverInfo.carBrand.trim()
             val carModel = driverInfo.carModel.trim()
             val carColor = driverInfo.carColor.trim()
+            val licenseImageUrl = driverInfo.licenseImageUrl.trim()
 
             when {
                 username.isEmpty() -> {
@@ -163,6 +184,10 @@ class RegistrationViewModel : ViewModel() {
                     _registerState.value = RegisterState.Error("Password must be at least 6 characters")
                     return@launch
                 }
+                profileImageUrl.isEmpty() -> {
+                    _registerState.value = RegisterState.Error("Profile picture cannot be empty")
+                    return@launch
+                }
                 !password.matches("^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]+$".toRegex()) -> {
                     _registerState.value = RegisterState.Error("Password must contain at least one letter and one number")
                     return@launch
@@ -183,6 +208,10 @@ class RegistrationViewModel : ViewModel() {
                     _registerState.value = RegisterState.Error("Car color cannot be empty")
                     return@launch
                 }
+                licenseImageUrl.isEmpty() -> {
+                    _registerState.value = RegisterState.Error("License image cannot be empty")
+                    return@launch
+                }
             }
 
             // ---------- API Call ----------
@@ -192,11 +221,12 @@ class RegistrationViewModel : ViewModel() {
                 "name" to name,
                 "phone" to phone,
                 "password" to password,
+                "profileImageUrl" to profileImageUrl,
                 "platNumber" to platNumber,
                 "carBrand" to carBrand,
                 "model" to carModel,
                 "carColor" to carColor,
-                "licenseImage" to "/uploads/driver_licenses/riki_wibowo_license_001.jpg"
+                "licenseImage" to licenseImageUrl
             )
 
             _registerState.value = RegisterState.Loading
@@ -217,5 +247,75 @@ class RegistrationViewModel : ViewModel() {
         }
     }
 
+    private var _uploadState = MutableLiveData<UploadState>(UploadState.Idle)
+
+    val uploadState: LiveData<UploadState> = _uploadState
+
+
+    fun uploadProfileImage(uri: Uri, context: Context) {
+
+        _uploadState.value = UploadState.Loading
+
+        viewModelScope.launch {
+            try {
+                val part = getPartFromUri(uri, context)
+                val response = api.upload(part)
+
+                if (response.isSuccessful) {
+                    val message = response.body()?.message.toString()
+                    val imageUrl = response.body()?.url.toString()
+
+                    userInfo = userInfo.copy(profileImageUrl = imageUrl)
+
+                    _uploadState.value = UploadState.Success(message)
+
+                } else {
+                    val errorJson = response.errorBody()?.string()
+                    val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                    val message = obj.get("message").asString
+                    _uploadState.value = UploadState.Error(
+                        message.ifEmpty { "Unknown Error: ${response.code()}" }
+                    )
+                }
+            } catch (e: Exception) {
+                _uploadState.value = UploadState.Error(
+                    e.message ?: "Network error occurred"
+                )
+            }
+        }
+    }
+
+    fun uploadLicense(uri: Uri, context: Context) {
+
+        _uploadState.value = UploadState.Loading
+
+        viewModelScope.launch {
+            try {
+                val part = getPartFromUri(uri, context)
+                val response = api.upload(part)
+
+                if (response.isSuccessful) {
+                    val message = response.body()?.message.toString()
+                    val imageUrl = response.body()?.url.toString()
+
+                    driverInfo = driverInfo.copy(licenseImageUrl = imageUrl)
+
+                    _uploadState.value = UploadState.Success(message)
+
+                } else {
+                    val errorJson = response.errorBody()?.string()
+                    val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                    val message = obj.get("message").asString
+                    _uploadState.value = UploadState.Error(
+                        message.ifEmpty { "Unknown Error: ${response.code()}" }
+                    )
+                }
+            } catch (e: Exception) {
+                _uploadState.value = UploadState.Error(
+                    e.message ?: "Network error occurred"
+                )
+            }
+        }
+    }
 }
 

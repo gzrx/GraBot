@@ -21,7 +21,7 @@ import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.grabot.model.LocationSearch
-import com.example.grabot.ui.component.MinimalDialog
+import com.example.grabot.ui.composables.MinimalDialog
 import com.example.grabot.ui.composables.LocationField
 import com.example.grabot.ui.composables.OsmMapView
 import com.example.grabot.ui.screen.auth.AuthViewModel

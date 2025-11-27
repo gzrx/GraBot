@@ -7,14 +7,18 @@ import com.example.grabot.model.Location
 import com.example.grabot.model.LocationSearch
 import com.example.grabot.ui.screen.auth.ApiBookingResponse
 import com.example.grabot.ui.screen.auth.ApiUserResponse
+import com.example.grabot.ui.imageUpload.UploadResponse
 import com.example.grabot.ui.screen.auth.DriverResponse
 import com.example.grabot.ui.screen.auth.LoginResponse
 import com.example.grabot.ui.screen.auth.PassengerResponse
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -72,5 +76,9 @@ interface GraBotApi {
         @Query("toLocationId") toLocationId: String
     ): Response<BookingCalculate>
 
-
+    @Multipart
+    @POST("uploads")
+    suspend fun upload(
+        @Part photo: MultipartBody.Part
+    ): Response<UploadResponse>
 }

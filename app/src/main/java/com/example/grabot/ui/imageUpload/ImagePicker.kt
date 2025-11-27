@@ -1,4 +1,4 @@
-package com.example.grabot.ui.composables
+package com.example.grabot.ui.imageUpload
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -26,13 +26,14 @@ import androidx.compose.ui.unit.dp
 import coil.compose.rememberAsyncImagePainter
 
 @Composable
-fun ImagePicker(
+fun imagePicker(
+    defaultUri: Uri? = null,
     modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
     size: Dp = 120.dp,
     onImageSelected: (Uri?) -> Unit
 ) {
-    var imageUri by remember { mutableStateOf<Uri?>(null) }
+    var imageUri by remember { mutableStateOf<Uri?>(defaultUri) }
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
