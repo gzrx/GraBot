@@ -138,6 +138,25 @@ fun PassengerDashboardScreen(
 
             }
         }
+
+        Spacer(
+            modifier = Modifier.weight(1f)
+        )
+
+        Row {
+            Button(
+                onClick = {navController.navigate("passenger_profile")},
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.White,
+                    contentColor = Color.Black
+                ),
+                border = BorderStroke(1.dp, Color.Black)
+            ) {
+                Text("Profile")
+            }
+        }
+
     }
 }
 
