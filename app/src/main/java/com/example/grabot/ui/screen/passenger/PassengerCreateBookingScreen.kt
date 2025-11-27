@@ -5,6 +5,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -18,6 +21,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.grabot.model.LocationSearch
 import com.example.grabot.ui.component.MinimalDialog
+import com.example.grabot.ui.composables.LocationField
 import com.example.grabot.ui.composables.OsmMapView
 import com.example.grabot.ui.screen.auth.AuthViewModel
 
@@ -102,29 +106,24 @@ fun PassengerCreateBookingScreen(
                     createBookingViewModel.onfromDestinationQueryChange(it)
                 },
                 suggestions = fromSuggestions,
+                placeholder = "Pickup point",
+                icon = { Icon(Icons.Default.Person, null) },
                 onSelect = { value ->
                     createBookingViewModel.onSuggestionfromSelected(value)
-                    Log.d("booking", "onselect")
                 }
-
             )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
             SearchBox(
                 value = toDestinationQuery,
                 onValueChange = {
                     createBookingViewModel.ontoDestinationQueryChange(it)
                 },
                 suggestions = toSuggestions,
+                placeholder = "Destination",
+                icon = { Icon(Icons.Default.LocationOn, null) },
                 onSelect = { value ->
                     createBookingViewModel.onSuggestiontoSelected(value)
-                    Log.d("booking", "onselect")
                 }
-
             )
-
-            Spacer(modifier = Modifier.height(20.dp))
 
             Text("Distance", fontWeight = FontWeight.SemiBold)
             Text("0.5 miles", modifier = Modifier.padding(bottom = 16.dp))
@@ -288,7 +287,9 @@ fun SearchBox(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     suggestions: List<LocationSearch>,
-    onSelect: (LocationSearch) -> Unit
+    onSelect: (LocationSearch) -> Unit,
+    placeholder: String,
+    icon: @Composable (() -> Unit)?
 ) {
 
     val isDropDownExpanded = remember {
@@ -301,14 +302,12 @@ fun SearchBox(
         onExpandedChange = { }
     ) {
 
-        OutlinedTextField(
+        LocationField(
             value = value,
+            icon = icon,
+            placeholder = placeholder,
+            modifier = modifier,
             onValueChange = onValueChange,
-
-            placeholder = { Text("Current Location") },
-            modifier = modifier
-                .fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp)
         )
 
         LaunchedEffect(value, suggestions) {
@@ -321,7 +320,6 @@ fun SearchBox(
             modifier = Modifier
                 .exposedDropdownSize(),
             onDismissRequest = {
-                Log.d("booking", "ondismiss")
                 isDropDownExpanded.value = false
             }) {
 

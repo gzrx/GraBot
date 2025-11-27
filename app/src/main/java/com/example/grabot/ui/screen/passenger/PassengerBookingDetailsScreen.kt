@@ -4,7 +4,6 @@ import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.CircleShape
@@ -25,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.grabot.ui.composables.LocationField
 import com.example.grabot.ui.composables.OsmMapView
 import com.example.grabot.ui.screen.auth.AuthViewModel
 
@@ -100,76 +100,28 @@ fun PassengerBookingDetailsScreen(
 
             when (val result = bookingState.value) {
                 is BookingState.Success -> {
-                    OutlinedTextField(
+                    LocationField(
                         value = result.booking.fromLocation!!.name,
-                        onValueChange = {},
-                        leadingIcon = { Icon(Icons.Default.Person, null) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 12.dp),
-                        shape = RoundedCornerShape(14.dp),
+                        icon = { Icon(Icons.Default.Person, null) },
                         enabled = false,
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            disabledBorderColor = Color.Black,
-                            disabledTextColor = Color.Black,
-                            disabledLabelColor = Color.Black,
-                            unfocusedBorderColor = Color.Black,
-                            focusedBorderColor = Color.Black,
-                        )
                     )
-                    OutlinedTextField(
+                    LocationField(
                         value = result.booking.toLocation!!.name,
-                        onValueChange = {},
-                        leadingIcon = { Icon(Icons.Default.LocationOn, null) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 20.dp),
-                        shape = RoundedCornerShape(14.dp),
+                        icon = { Icon(Icons.Default.LocationOn, null) },
                         enabled = false,
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            disabledBorderColor = Color.Black,
-                            disabledTextColor = Color.Black,
-                            disabledLabelColor = Color.Black,
-                            unfocusedBorderColor = Color.Black,
-                            focusedBorderColor = Color.Black,
-                        )
                     )
                 }
 
                 else -> {
-                    OutlinedTextField(
-                        value = "KPZ",
-                        onValueChange = {},
-                        leadingIcon = { Icon(Icons.Default.Person, null) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 12.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            disabledBorderColor = Color.LightGray,
-                            disabledTextColor = Color.LightGray,
-                            disabledLabelColor = Color.Gray,
-                            unfocusedBorderColor = Color.Gray,
-                            focusedBorderColor = Color.Black,
-                        )
+                    LocationField(
+                        value = "...",
+                        icon = { Icon(Icons.Default.Person, null) },
+                        enabled = false,
                     )
-                    OutlinedTextField(
-                        value = "FSSK",
-                        onValueChange = {},
-                        leadingIcon = { Icon(Icons.Default.LocationOn, null) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 20.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            disabledBorderColor = Color.LightGray,
-                            disabledTextColor = Color.LightGray,
-                            disabledLabelColor = Color.Gray,
-                            unfocusedBorderColor = Color.Gray,
-                            focusedBorderColor = Color.Black,
-                        )
+                    LocationField(
+                        value = "...",
+                        icon = { Icon(Icons.Default.LocationOn, null) },
+                        enabled = false,
                     )
                 }
             }
@@ -403,3 +355,4 @@ fun DetailRow(label: String, value: String) {
         )
     }
 }
+
