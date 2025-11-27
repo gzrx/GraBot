@@ -141,7 +141,7 @@ fun PassengerCreateBookingScreen(
 
                 else -> {
                     Text("Distance", fontWeight = FontWeight.SemiBold)
-                    Text("0.5 miles", modifier = Modifier.padding(bottom = 16.dp))
+                    Text("? miles", modifier = Modifier.padding(bottom = 16.dp))
                 }
 
             }
@@ -246,6 +246,9 @@ fun PassengerCreateBookingScreen(
 
                 LaunchedEffect(Unit) {
                     navController.navigate("passenger_booking_details/${result.booking.bookId}") {
+                        popUpTo("passenger_create_booking") {
+                            inclusive = true
+                        }
                     }
                 }
             }
