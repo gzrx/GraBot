@@ -1,6 +1,6 @@
 package com.example.grabot.ui.screen.passenger
 
-import android.util.Log
+import android.annotation.SuppressLint
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.grabot.model.LocationSearch
@@ -25,6 +26,7 @@ import com.example.grabot.ui.composables.LocationField
 import com.example.grabot.ui.composables.OsmMapView
 import com.example.grabot.ui.screen.auth.AuthViewModel
 
+@SuppressLint("DefaultLocale")
 @Composable
 fun PassengerCreateBookingScreen(
     navController: NavHostController,
@@ -35,14 +37,12 @@ fun PassengerCreateBookingScreen(
     // States
 
 
-
     val createBookingViewModel: CreateBookingViewModel = viewModel()
     val locationState by createBookingViewModel.locationSearchState.observeAsState(
         LocationSearchState.Idle
     )
     val price = createBookingViewModel.price
     val passengers = createBookingViewModel.passengers
-
 
 
     var showDialog by remember { mutableStateOf(false) }
@@ -125,8 +125,26 @@ fun PassengerCreateBookingScreen(
                 }
             )
 
-            Text("Distance", fontWeight = FontWeight.SemiBold)
-            Text("0.5 miles", modifier = Modifier.padding(bottom = 16.dp))
+
+            val calculateState by createBookingViewModel.calculateBookingState.observeAsState(
+                CalculateBookingState.Idle
+            )
+
+            when (val result = calculateState) {
+                is CalculateBookingState.Success -> {
+
+                    val distance = String.format("%.1f", result.calculated.distance)
+
+                    Text("Distance", fontWeight = FontWeight.SemiBold)
+                    Text("${distance} km", modifier = Modifier.padding(bottom = 16.dp))
+                }
+
+                else -> {
+                    Text("Distance", fontWeight = FontWeight.SemiBold)
+                    Text("0.5 miles", modifier = Modifier.padding(bottom = 16.dp))
+                }
+
+            }
 
             Text("Price", fontWeight = FontWeight.SemiBold)
             Row(
@@ -198,7 +216,7 @@ fun PassengerCreateBookingScreen(
                 onClick = {
                     createBookingViewModel.createBooking()
                     showDialog = true
-                          },
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
@@ -226,27 +244,10 @@ fun PassengerCreateBookingScreen(
 
             is CreateBookingState.Success -> {
 
-                MinimalDialog(
-                    onDismissRequest = {
-                        showDialog = false
-                        navController.navigate("passenger_booking_details/${result.booking.bookId}"){
-                            popUpTo("passenger_create_booking"){
-                                inclusive = true
-                            }
-                        }
-
+                LaunchedEffect(Unit) {
+                    navController.navigate("passenger_booking_details/${result.booking.bookId}") {
                     }
-                ) {
-                    Text(
-                        text = "Registration Successful",
-                        color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
                 }
-
-
             }
 
             is CreateBookingState.Error -> {
@@ -275,9 +276,6 @@ fun PassengerCreateBookingScreen(
 
     }
 }
-
-
-
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -321,7 +319,11 @@ fun SearchBox(
                 .exposedDropdownSize(),
             onDismissRequest = {
                 isDropDownExpanded.value = false
-            }) {
+            },
+            properties = PopupProperties(
+                focusable = false
+            )
+        ) {
 
             suggestions.forEach { item ->
 
@@ -339,8 +341,7 @@ fun SearchBox(
                         )
                     },
                     onClick = {
-                        Log.d("booking", "onclick" + item.name)
-                        onSelect(itemcopy.value) // here not running
+                        onSelect(itemcopy.value)
                         isDropDownExpanded.value = false
                     }
                 )

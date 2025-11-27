@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.model.Booking
+import com.example.grabot.model.BookingCalculate
 import com.example.grabot.model.BookingRequest
 import com.example.grabot.model.Location
 import com.example.grabot.model.LocationSearch
@@ -41,6 +42,13 @@ sealed class CreateBookingState {
     data object Loading : CreateBookingState()
     data class Success(val booking : Booking) : CreateBookingState()
     data class Error(val message: String) : CreateBookingState()
+}
+
+sealed class CalculateBookingState {
+    data object Idle : CalculateBookingState()
+    data object Loading : CalculateBookingState()
+    data class Success(val calculated: BookingCalculate) : CalculateBookingState()
+    data class Error(val message: String) : CalculateBookingState()
 }
 
 @OptIn(FlowPreview::class)
@@ -218,6 +226,7 @@ class CreateBookingViewModel : ViewModel() {
                     )
                     toLocation = location
                     _locationSearchState.value = LocationSearchState.Success(location)
+                    calculateBooking()
                 } else {
                     val errorMessage = try {
                         val errorJson = response.errorBody()?.string()
@@ -293,6 +302,50 @@ class CreateBookingViewModel : ViewModel() {
 
         }
 
+    }
+
+    val calculateBookingState = MutableLiveData<CalculateBookingState>(CalculateBookingState.Idle)
+
+    fun calculateBooking() {
+
+
+
+        viewModelScope.launch {
+
+            if (fromLocation == null) {
+                return@launch
+            }
+
+            if (toLocation == null) {
+                return@launch
+            }
+
+
+            try {
+                createBookingState.value = CreateBookingState.Loading
+
+                val response = api.getCalculate(fromLocation!!.id, toLocation!!.id)
+                if (response.isSuccessful && response.body() != null) {
+                    calculateBookingState.value = CalculateBookingState.Success(response.body()!!)
+                    price.value = response.body()!!.recommendedPrice.toInt()
+                } else {
+                    val errorMessage = try {
+                        val errorJson = response.errorBody()?.string()
+                        val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                        obj.get("message")?.asString ?: "Unexpected server error"
+                    } catch (_: Exception) {
+                        "Unexpected error: ${response.code()}"
+                    }
+
+                    calculateBookingState.value = CalculateBookingState.Error(errorMessage)
+                }
+
+            } catch (e: Exception) {
+                calculateBookingState.value = CalculateBookingState.Error(
+                    e.message ?: "Network error occurred"
+                )
+            }
+        }
     }
 
 

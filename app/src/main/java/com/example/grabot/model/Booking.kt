@@ -58,3 +58,8 @@ data class BookingRequest(
     val toLocationId: String,
     val fare: Double
 )
+
+data class BookingCalculate(
+    val distance: Double,
+    val recommendedPrice: Double
+)

@@ -1,6 +1,7 @@
 package com.example.grabot.api
 
 import com.example.grabot.model.Booking
+import com.example.grabot.model.BookingCalculate
 import com.example.grabot.model.BookingRequest
 import com.example.grabot.model.Location
 import com.example.grabot.model.LocationSearch
@@ -64,6 +65,12 @@ interface GraBotApi {
     suspend fun canceledBooking(
         @Path("bookingId") placeId: String
     ): Response<ApiBookingResponse>
+
+    @GET("locations/calculate")
+    suspend fun getCalculate(
+        @Query("fromLocationId") fromLocationId: String,
+        @Query("toLocationId") toLocationId: String
+    ): Response<BookingCalculate>
 
 
 }
