@@ -8,9 +8,7 @@ import com.example.grabot.model.LocationSearch
 import com.example.grabot.ui.screen.auth.ApiBookingResponse
 import com.example.grabot.ui.screen.auth.ApiUserResponse
 import com.example.grabot.ui.imageUpload.UploadResponse
-import com.example.grabot.ui.screen.auth.DriverResponse
 import com.example.grabot.ui.screen.auth.LoginResponse
-import com.example.grabot.ui.screen.auth.PassengerResponse
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -32,12 +30,12 @@ interface GraBotApi {
     @POST("passengers")
     suspend fun registerPassenger(
         @Body body: Map<String, String>
-    ): Response<ApiUserResponse<PassengerResponse>>
+    ): Response<ApiUserResponse>
 
     @POST("drivers")
     suspend fun registerDriver(
         @Body body: Map<String, String>
-    ): Response<ApiUserResponse<DriverResponse>>
+    ): Response<ApiUserResponse>
 
     @GET("bookings/history")
     suspend fun getBookingsHistory(
@@ -81,4 +79,11 @@ interface GraBotApi {
     suspend fun upload(
         @Part photo: MultipartBody.Part
     ): Response<UploadResponse>
+
+    @PATCH("users/{userId}")
+    suspend fun updateUser(
+        @Path("userId") userId: String,
+        @Body body: Map<String, String>
+    ): Response<ApiUserResponse>
+
 }
