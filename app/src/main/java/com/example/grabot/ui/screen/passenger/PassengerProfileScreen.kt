@@ -1,4 +1,5 @@
 package com.example.grabot.ui.screen.passenger
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
@@ -74,7 +74,7 @@ fun ImagePicker(
             .size(size)
             .clip(shape)
             .background(Color.Gray)
-            .clickable { if(isClickable) launcher.launch("image/*") },
+            .clickable { if (isClickable) launcher.launch("image/*") },
         contentAlignment = Alignment.Center
     ) {
         if (imageUri != null) {
@@ -111,14 +111,7 @@ fun PassengerProfileScreen(
     var email by remember { mutableStateOf(user.email) }
     var phone by remember { mutableStateOf(user.phone) }
 
-    var profileImageUri by remember { mutableStateOf<Uri?>(null) }
-
-
-
-
-
-
-
+//    var profileImageUri by remember { mutableStateOf<Uri?>(null) }
 
     Column(
         modifier = modifier
@@ -161,138 +154,114 @@ fun PassengerProfileScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth(0.9f),
+            modifier = Modifier.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-//            if (isUsernameEditable) {
-//                OutlinedTextField(
-//                    value = username,
-//                    onValueChange = { username = it },
-//                    label = { Text("Username") },
-//                    singleLine = true,
-//                    textStyle = TextStyle(fontSize = 12.sp, color = Color.Black),
-//                    modifier = Modifier.weight(1f)
-//                )
-//            } else {
-                Text(
-                    text = username,
-                    fontSize = 12.sp,
-                    color = Color.DarkGray,
-                    modifier = Modifier.weight(1f)
-                )
-//            }
-//            if (isEditing) {
-//                Icon(
-//                    imageVector = Icons.Default.Create,
-//                    contentDescription = "Edit Username",
-//                    tint = if (isUsernameEditable) Color(0xFF4CAF50) else Color.DarkGray,
-//                    modifier = Modifier
-//                        .padding(start = 8.dp)
-//                        .clickable { isUsernameEditable = !isUsernameEditable }
-//                )
-//            }
+            Text(
+                text = username,
+                fontSize = 12.sp,
+                color = Color.DarkGray,
+                modifier = Modifier.weight(1f)
+            )
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
 
         HorizontalDivider(
             modifier = Modifier.padding(vertical = 8.dp),
             thickness = 1.dp,
             color = Color.LightGray
         )
-        Spacer(modifier = Modifier.height(8.dp))
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.fillMaxWidth(0.95f)
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .weight(0.5f)
+
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(0.5f)
-            ) {
-                if (isEmailEditable) {
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
-                        label = { Text("Email") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                        textStyle = TextStyle(fontSize = 12.sp, color = Color.Black),
-                        modifier = Modifier.weight(1f)
-                    )
-                } else {
-                    Text(
-                        text = email,
-                        fontSize = 12.sp,
-                        color = Color.DarkGray,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                if (isEditing) {
-                    Icon(
-                        imageVector = Icons.Default.Create,
-                        contentDescription = "Edit Email",
-                        tint = if (isEmailEditable) Color(0xFF4CAF50) else Color.DarkGray,
-                        modifier = Modifier
-                            .padding(start = 4.dp)
-                            .clickable { isEmailEditable = !isEmailEditable }
-                    )
-                }
+            if (isEmailEditable) {
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = it },
+                    label = { Text("Email") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    textStyle = TextStyle(fontSize = 12.sp, color = Color.Black),
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                Text(
+                    text = email,
+                    fontSize = 12.sp,
+                    color = Color.DarkGray,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(vertical = 22.dp)
+                )
             }
-
-            Text(
-                text = "  |  ",
-                fontSize = 12.sp,
-                color = Color.Gray,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(0.5f)
-            ) {
-                if (isPhoneEditable) {
-                    OutlinedTextField(
-                        value = phone,
-                        onValueChange = { phone = it },
-                        label = { Text("Phone") },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        textStyle = TextStyle(fontSize = 12.sp, color = Color.Black),
-                        modifier = Modifier.weight(1f)
-                    )
-                } else {
-                    Text(
-                        text = phone,
-                        fontSize = 12.sp,
-                        color = Color.DarkGray,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                if (isEditing) {
-                    Icon(
-                        imageVector = Icons.Default.Create,
-                        contentDescription = "Edit Phone",
-                        tint = if (isPhoneEditable) Color(0xFF4CAF50) else Color.DarkGray,
-                        modifier = Modifier
-                            .padding(start = 4.dp)
-                            .clickable { isPhoneEditable = !isPhoneEditable }
-                    )
-                }
+            if (isEditing) {
+                Icon(
+                    imageVector = Icons.Default.Create,
+                    contentDescription = "Edit Email",
+                    tint = if (isEmailEditable) Color(0xFF4CAF50) else Color.DarkGray,
+                    modifier = Modifier
+                        .padding(start = 4.dp)
+                        .clickable { isEmailEditable = !isEmailEditable }
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-        Divider(color = Color.LightGray, thickness = 1.dp)
+        HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .weight(0.5f)
+        ) {
+            if (isPhoneEditable) {
+                OutlinedTextField(
+                    value = phone,
+                    onValueChange = { phone = it },
+                    label = { Text("Phone") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                    textStyle = TextStyle(fontSize = 12.sp, color = Color.Black),
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                Text(
+                    text = phone,
+                    fontSize = 12.sp,
+                    color = Color.DarkGray,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(vertical = 22.dp)
+                )
+            }
+            if (isEditing) {
+                Icon(
+                    imageVector = Icons.Default.Create,
+                    contentDescription = "Edit Phone",
+                    tint = if (isPhoneEditable) Color(0xFF4CAF50) else Color.DarkGray,
+                    modifier = Modifier
+                        .padding(start = 4.dp)
+                        .clickable { isPhoneEditable = !isPhoneEditable }
+                )
+            }
+        }
+
+        HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
         Spacer(modifier = Modifier.weight(1f))
 
         Button(
             onClick = {
                 if (isEditing) {
-                    println("SAVING: User=$username, Email=$email, Phone=$phone, Image URI=$profileImageUri")
-                    isUsernameEditable = false
                     isEmailEditable = false
                     isPhoneEditable = false
+                    authViewModel.updateUser(email, phone)
                 }
                 isEditing = !isEditing
             },

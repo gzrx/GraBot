@@ -76,6 +76,9 @@ class AuthViewModel : ViewModel() {
     val updateUserState = MutableLiveData<UpdateUserState>(UpdateUserState.Idle)
 
     fun updateUser(email: String, phone: String) {
+        if (email == (authState.value as AuthState.Success).user.email && phone == (authState.value as AuthState.Success).user.phone) {
+            return
+        }
 
         updateUserState.value = UpdateUserState.Loading
 
@@ -106,6 +109,7 @@ class AuthViewModel : ViewModel() {
                 if (response.isSuccessful) {
                     response.body()?.let {
                         updateUserState.value = UpdateUserState.Success(it.user)
+                        _authState.value = AuthState.Success(it.user)
                     }
                 } else {
 
