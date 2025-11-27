@@ -25,7 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.grabot.ui.composables.MinimalDialog
-import com.example.grabot.ui.imageUpload.imagePicker
+import com.example.grabot.ui.imageUpload.ImagePicker
 
 
 @Composable
@@ -147,7 +147,7 @@ fun Step2_UserRegistrationForm(
     Text(text = "Create Your Account", fontSize = 24.sp)
     Spacer(modifier = Modifier.height(16.dp))
 
-    imagePicker(
+    ImagePicker(
         defaultUri = registrationViewModel.profileImageUri,
         onImageSelected = {
             registrationViewModel.profileImageUri = it
@@ -355,7 +355,7 @@ fun Step3_VehicleRegistrationForm(
     Text(text = "Vehicle Information", fontSize = 24.sp)
     Spacer(modifier = Modifier.height(16.dp))
 
-    imagePicker(
+    ImagePicker(
         onImageSelected = {
             registrationViewModel.licenseImageUri = it
 

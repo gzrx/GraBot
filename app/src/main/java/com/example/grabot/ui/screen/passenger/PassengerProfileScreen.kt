@@ -1,9 +1,6 @@
 package com.example.grabot.ui.screen.passenger
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -38,80 +34,44 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
-import coil.compose.rememberAsyncImagePainter
 import com.example.grabot.GlobalVM
+import com.example.grabot.ui.imageUpload.ImagePicker
 import com.example.grabot.ui.screen.auth.AuthState
 import com.example.grabot.ui.screen.auth.AuthViewModel
 
-@Composable
-fun ImagePicker(
-    modifier: Modifier = Modifier,
-    shape: Shape = CircleShape,
-    size: Dp = 120.dp,
-    onImageSelected: (Uri?) -> Unit,
-    isClickable: Boolean = true,
-) {
-    var imageUri by remember { mutableStateOf<Uri?>(null) }
-    val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        imageUri = uri
-        onImageSelected(uri)
-    }
-
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(Color.Gray)
-            .clickable { if (isClickable) launcher.launch("image/*") },
-        contentAlignment = Alignment.Center
-    ) {
-        if (imageUri != null) {
-            Image(
-                painter = rememberAsyncImagePainter(imageUri),
-                contentDescription = "Selected Image",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.size(size)
-            )
-        } else {
-            Text(text = "Select Image", color = Color.White)
-        }
-    }
-}
 
 
 @Composable
 fun PassengerProfileScreen(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    passengerViewModel: PassengerViewModel
 ) {
     var isEditing by remember { mutableStateOf(false) }
 
     val authState = GlobalVM.authViewModel.authState.observeAsState()
     val user = (authState.value as AuthState.Success).user
 
-    var isUsernameEditable by remember { mutableStateOf(false) }
     var isEmailEditable by remember { mutableStateOf(false) }
     var isPhoneEditable by remember { mutableStateOf(false) }
 
-    var name by remember { mutableStateOf(user.name) }
     var username by remember { mutableStateOf(user.username) }
     var email by remember { mutableStateOf(user.email) }
     var phone by remember { mutableStateOf(user.phone) }
 
-//    var profileImageUri by remember { mutableStateOf<Uri?>(null) }
+    var profileImageUri by remember { mutableStateOf<Uri?>(null) }
+
+    val context = LocalContext.current
 
     Column(
         modifier = modifier
@@ -127,7 +87,7 @@ fun PassengerProfileScreen(
             color = Color.DarkGray,
             modifier = Modifier.padding(top = 16.dp, bottom = 12.dp)
         )
-        Divider(color = Color.LightGray, thickness = 3.dp)
+        HorizontalDivider(color = Color.LightGray, thickness = 3.dp)
         Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = user.name,
@@ -144,11 +104,26 @@ fun PassengerProfileScreen(
                 .clip(CircleShape)
                 .border(2.dp, Color.Black, CircleShape)
         ) {
-            AsyncImage(
-                model = "https://128.199.120.76/${user.profileImageUrl}",
-                contentDescription = "Selected Image",
-                contentScale = ContentScale.Crop,
-            )
+
+            if(isEditing){
+                ImagePicker(
+                    defaultUri = null,
+                    shape = CircleShape,
+                    size = 200.dp,
+                    modifier = Modifier,
+                    onImageSelected = {
+                        profileImageUri = it
+                    }
+                )
+            }else{
+                AsyncImage(
+                    model = "https://128.199.120.76/${user.profileImageUrl}",
+                    contentDescription = "Selected Image",
+                    contentScale = ContentScale.Crop,
+                )
+            }
+
+
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -261,7 +236,7 @@ fun PassengerProfileScreen(
                 if (isEditing) {
                     isEmailEditable = false
                     isPhoneEditable = false
-                    authViewModel.updateUser(email, phone)
+                    authViewModel.updateUser(email, phone,profileImageUri, context)
                 }
                 isEditing = !isEditing
             },

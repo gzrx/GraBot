@@ -26,9 +26,9 @@ import androidx.compose.ui.unit.dp
 import coil.compose.rememberAsyncImagePainter
 
 @Composable
-fun imagePicker(
-    defaultUri: Uri? = null,
+fun ImagePicker(
     modifier: Modifier = Modifier,
+    defaultUri: Uri? = null,
     shape: Shape = CircleShape,
     size: Dp = 120.dp,
     onImageSelected: (Uri?) -> Unit

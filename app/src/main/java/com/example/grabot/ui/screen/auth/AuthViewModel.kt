@@ -1,5 +1,7 @@
 package com.example.grabot.ui.screen.auth
 
+import android.content.Context
+import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -8,7 +10,11 @@ import androidx.lifecycle.viewModelScope
 import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.model.User
+import com.example.grabot.ui.imageUpload.getPartFromUri
+import com.google.gson.Gson
+import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
+import kotlin.text.ifEmpty
 
 sealed class UpdateUserState {
     data object Idle : UpdateUserState()
@@ -75,8 +81,8 @@ class AuthViewModel : ViewModel() {
 
     val updateUserState = MutableLiveData<UpdateUserState>(UpdateUserState.Idle)
 
-    fun updateUser(email: String, phone: String) {
-        if (email == (authState.value as AuthState.Success).user.email && phone == (authState.value as AuthState.Success).user.phone) {
+    fun updateUser(email: String, phone: String, profileImageUri: Uri?, context: Context) {
+        if (email == (authState.value as AuthState.Success).user.email && phone == (authState.value as AuthState.Success).user.phone && profileImageUri == Uri.EMPTY)  {
             return
         }
 
@@ -97,10 +103,32 @@ class AuthViewModel : ViewModel() {
         viewModelScope.launch {
             try {
 
-                val loginBody = mapOf(
-                    "email" to email,
-                    "phone" to phone
-                )
+                var loginBody: Map<String, String>
+
+                if (profileImageUri == Uri.EMPTY || profileImageUri == null) {
+                    loginBody = mapOf(
+                        "email" to email,
+                        "phone" to phone
+                    )
+                } else {
+                    val profileImageUrl = uploadProfileImage(profileImageUri, context)
+
+                    if (profileImageUrl == null) {
+                        updateUserState.value =
+                            UpdateUserState.Error("Failed to upload profile image")
+                        return@launch
+
+                    }
+
+                    Log.i("MyActivity", "3")
+
+                    loginBody = mapOf(
+                        "email" to email,
+                        "phone" to phone,
+                        "profileImageUrl" to profileImageUrl
+                    )
+                }
+
 
                 val response = grabotApi.updateUser(
                     (authState.value as AuthState.Success).user.username,
@@ -122,8 +150,6 @@ class AuthViewModel : ViewModel() {
                     )
                 }
             } catch (e: Exception) {
-
-                Log.e("MyActivity", e.message ?: "Unknown error")
                 updateUserState.value = UpdateUserState.Error(e.message ?: "Unknown error")
             }
 
@@ -131,5 +157,38 @@ class AuthViewModel : ViewModel() {
 
     }
 
+    private var _uploadState = MutableLiveData<UploadState>(UploadState.Idle)
+
+
+    suspend fun uploadProfileImage(uri: Uri, context: Context): String? {
+
+        _uploadState.value = UploadState.Loading
+
+        try {
+            val part = getPartFromUri(uri, context)
+            val response = grabotApi.upload(part)
+
+            if (response.isSuccessful) {
+                val message = response.body()?.message.toString()
+                val imageUrl = response.body()?.url.toString()
+
+                _uploadState.value = UploadState.Success(message)
+                return imageUrl
+
+            } else {
+                val errorJson = response.errorBody()?.string()
+                val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                val message = obj.get("message").asString
+                _uploadState.value = UploadState.Error(
+                    message.ifEmpty { "Unknown Error: ${response.code()}" }
+                )
+            }
+        } catch (e: Exception) {
+            _uploadState.value = UploadState.Error(
+                e.message ?: "Network error occurred"
+            )
+        }
+        return null
+    }
 
 }

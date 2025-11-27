@@ -1,6 +1,6 @@
 package com.example.grabot.ui
 
-import android.preference.PreferenceManager
+import android.content.Context
 import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -26,9 +26,7 @@ import com.example.grabot.ui.screen.auth.SignUpScreen
 import com.example.grabot.ui.screen.passenger.PassengerBookingDetailsScreen
 import com.example.grabot.ui.screen.passenger.PassengerBookingHistoryScreen
 import com.example.grabot.ui.screen.passenger.PassengerCreateBookingScreen
-import com.example.grabot.ui.screen.passenger.PassengerDashboardScreen
 import com.example.grabot.ui.screen.passenger.PassengerPager
-import com.example.grabot.ui.screen.passenger.PassengerProfileScreen
 import com.example.grabot.ui.screen.passenger.PassengerViewModel
 import com.example.grabot.ui.screen.passenger.TopDashboardBar
 import org.osmdroid.config.Configuration
@@ -38,12 +36,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
     val context = LocalContext.current
 
-    // Set up the configuration for OSMdroid (important!)
-    // This is generally done once, preferably in your Application class or a setup block.
-    // For this example, we'll configure it inside the composable for simplicity,
-    // but be aware of potential performance/lifecycle issues if repeated unnecessarily.
     Configuration.getInstance()
-        .load(context, PreferenceManager.getDefaultSharedPreferences(context))
+        .load(context, context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE))
 
     val navController = rememberNavController()
 
@@ -57,41 +51,52 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
     val authState = authViewModel.authState.observeAsState()
 
-    LaunchedEffect(authState.value) {
-        if (authState.value is AuthState.Error) {
-            navController.navigate("login") {
-                popUpTo(0) {
-                    inclusive = true
-                }
-                launchSingleTop = true
-            }
-        }
-        if (authState.value is AuthState.Idle) {
 
-            Log.d("auth", "go to login")
-
-            navController.navigate("login") {
-                popUpTo(0) {
-                    inclusive = true
-                }
-                launchSingleTop = true
-            }
-        }
-        if (authState.value is AuthState.Success) {
-            if ((authState.value as AuthState.Success).user.userRole == "PASSENGER") {
-                navController.navigate("passenger") {
+    LaunchedEffect(authState.value?.let { it::class }) {
+        when (val state = authState.value) {
+            is AuthState.Error -> {
+                navController.navigate("login") {
                     popUpTo(0) {
                         inclusive = true
                     }
                     launchSingleTop = true
                 }
-            }else if ((authState.value as AuthState.Success).user.userRole == "DRIVER"){
-                navController.navigate("driver") {
+            }
+
+            is AuthState.Idle -> {
+
+                Log.d("auth", "go to login")
+
+                navController.navigate("login") {
                     popUpTo(0) {
                         inclusive = true
                     }
                     launchSingleTop = true
                 }
+            }
+
+            is AuthState.Success -> {
+                if (state.user.userRole == "PASSENGER") {
+                    navController.navigate("passenger") {
+                        popUpTo(0) {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                } else if (state.user.userRole == "DRIVER") {
+                    navController.navigate("driver") {
+                        popUpTo(0) {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                }
+            }
+
+            AuthState.Loading -> {
+            }
+
+            null -> {
             }
         }
     }

@@ -1,5 +1,6 @@
 package com.example.grabot.ui.screen.passenger
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,7 +18,6 @@ import androidx.compose.material.icons.filled.CarRental
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,11 +49,12 @@ sealed class Screen(
             passengerViewModel = passengerViewModel
         )
     })
-    data object Profile : Screen("Profile", Icons.Default.Person, { navController, modifier, authViewModel, _ ->
+    data object Profile : Screen("Profile", Icons.Default.Person, { navController, modifier, authViewModel, passengerViewModel ->
         PassengerProfileScreen(
             navController = navController,
             modifier = modifier,
-            authViewModel = authViewModel
+            authViewModel = authViewModel,
+            passengerViewModel = passengerViewModel
         )
     })
 
@@ -62,6 +63,7 @@ sealed class Screen(
     }
 }
 
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PassengerPager(
@@ -90,7 +92,7 @@ fun PassengerPager(
                 }
             )
         }
-    ) { paddingValues ->
+    ) {
         // 3. Horizontal Pager: The swipeable content area
         HorizontalPager(
             state = pagerState,
