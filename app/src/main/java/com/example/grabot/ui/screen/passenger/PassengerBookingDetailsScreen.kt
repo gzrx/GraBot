@@ -104,23 +104,23 @@ fun PassengerBookingDetailsScreen(
                 LocationField(
                     value = booking.fromLocation!!.name,
                     icon = { Icon(Icons.Default.Person, null) },
-                    enabled = false,
+                    enabled = false
                 )
                 LocationField(
                     value = booking.toLocation!!.name,
                     icon = { Icon(Icons.Default.LocationOn, null) },
-                    enabled = false,
+                    enabled = false
                 )
             } ?: run {
                 LocationField(
                     value = "...",
                     icon = { Icon(Icons.Default.Person, null) },
-                    enabled = false,
+                    enabled = false
                 )
                 LocationField(
                     value = "...",
                     icon = { Icon(Icons.Default.LocationOn, null) },
-                    enabled = false,
+                    enabled = false
                 )
             }
 

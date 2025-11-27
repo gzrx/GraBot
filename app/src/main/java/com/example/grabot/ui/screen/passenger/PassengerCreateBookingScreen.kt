@@ -297,6 +297,7 @@ fun SearchBox(
         mutableStateOf(false)
     }
 
+
     ExposedDropdownMenuBox(
         modifier = Modifier.fillMaxWidth(),
         expanded = isDropDownExpanded.value,
@@ -311,7 +312,7 @@ fun SearchBox(
             onValueChange = onValueChange,
         )
 
-        LaunchedEffect(value, suggestions) {
+        LaunchedEffect(suggestions) {
             val shouldExpand = value.isNotBlank() && suggestions.isNotEmpty()
             isDropDownExpanded.value = shouldExpand
         }
