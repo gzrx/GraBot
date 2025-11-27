@@ -1,6 +1,5 @@
 package com.example.grabot.ui.screen.passenger
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -221,7 +220,7 @@ fun RideRow(
 
                 ) {
                     Text(
-                        text = booking.toLocation?.name ?: "Unknown Location",
+                        text = booking.fromLocation?.name ?: "Unknown Location",
                         color = Color.Gray,
                         modifier = Modifier
                             .weight(1F)
@@ -240,7 +239,7 @@ fun RideRow(
                             .size(30.dp)
                     )
                     Text(
-                        text = booking.fromLocation?.name ?: "Unknown Location",
+                        text = booking.toLocation?.name ?: "Unknown Location",
                         color = Color.Gray,
                         modifier = Modifier.weight(1F)
                             .fillMaxHeight(),
