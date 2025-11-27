@@ -106,24 +106,6 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        when (val result = authState.value) {
-            is AuthState.Error -> {
-                Text(
-                    text = result.errorMessage,
-                    color = Color(255, 0, 0)
-
-                )
-            }
-
-            is AuthState.Success -> {
-                navController.navigate("passenger") {
-                    popUpTo("login") { inclusive = true }
-                }
-            }
-
-            else -> {}
-        }
-
 
 
         TextButton(onClick = { navController.navigate("passenger_dashboard") }) { Text("passenger_dashboard") }

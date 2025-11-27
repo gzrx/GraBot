@@ -17,6 +17,10 @@ class AuthViewModel : ViewModel() {
     private val _authState = MutableLiveData<AuthState>()
     val authState: LiveData<AuthState> = _authState
 
+    fun setAuthState(state: AuthState) {
+        _authState.value = state
+    }
+
     fun login(username : String, password : String){
 
 
@@ -40,7 +44,7 @@ class AuthViewModel : ViewModel() {
                 val response = grabotApi.login(loginBody)
                 if(response.isSuccessful){
                     response.body()?.let {
-                        _authState.value = AuthState.Success(username,it.userRole)
+                        _authState.value = AuthState.Success(it.user)
                     }
                 }else{
                     _authState.value = AuthState.Error(
@@ -57,6 +61,11 @@ class AuthViewModel : ViewModel() {
         }
 
     }
+    fun logout(){
+        Log.i("MyActivity", "logout")
+        _authState.value = AuthState.Idle
+    }
+
 
 
 }

@@ -266,6 +266,7 @@ fun Step2_UserRegistrationForm(
                 MinimalDialog(
                     onDismissRequest = {
                         showDialog = !showDialog
+                        registrationViewModel.setRegisterState(RegisterState.Idle)
                     }
                 ) {
 
@@ -299,7 +300,10 @@ fun Step2_UserRegistrationForm(
 
             is UploadState.Success -> {
                 MinimalDialog(
-                    onDismissRequest = { showDialog = false }
+                    onDismissRequest = {
+                        showDialog = false
+                        registrationViewModel.setUploadState(UploadState.Idle)
+                    }
                 ) {
                     Text(
                         text = "Upload Successful",
@@ -316,6 +320,7 @@ fun Step2_UserRegistrationForm(
                 MinimalDialog(
                     onDismissRequest = {
                         showDialog = false
+                        registrationViewModel.setUploadState(UploadState.Idle)
                     }
                 ) {
 

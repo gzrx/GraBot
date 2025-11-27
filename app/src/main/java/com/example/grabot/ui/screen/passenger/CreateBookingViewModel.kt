@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.model.Booking
 import com.example.grabot.model.BookingCalculate
@@ -143,6 +144,9 @@ class CreateBookingViewModel : ViewModel() {
                     }
 
                     _locationAutocompletehState.value = LocationAutocompleteState.Error(errorMessage)
+                    if(response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
                 }
 
             } catch (e: Exception) {
@@ -194,6 +198,9 @@ class CreateBookingViewModel : ViewModel() {
                     }
 
                     _locationSearchState.value = LocationSearchState.Error(errorMessage)
+                    if(response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
                 }
 
             } catch (e: Exception) {
@@ -237,6 +244,9 @@ class CreateBookingViewModel : ViewModel() {
                     }
 
                     _locationSearchState.value = LocationSearchState.Error(errorMessage)
+                    if(response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
                 }
 
             } catch (e: Exception) {
@@ -288,6 +298,9 @@ class CreateBookingViewModel : ViewModel() {
                     }
 
                     createBookingState.value = CreateBookingState.Error(errorMessage)
+                    if(response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
                 }
 
             } catch (e: Exception) {
@@ -338,6 +351,9 @@ class CreateBookingViewModel : ViewModel() {
                     }
 
                     calculateBookingState.value = CalculateBookingState.Error(errorMessage)
+                    if(response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
                 }
 
             } catch (e: Exception) {

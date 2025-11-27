@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.model.Booking
 import com.google.gson.Gson
@@ -48,6 +49,9 @@ class PassengerViewModel : ViewModel() {
                     val bookings = response.body()
                     state = state.copy(bookings = bookings ?: emptyList(), isLoading = false)
                 } else {
+                    if(response.code() == 401){
+                        GlobalVM.authViewModel.logout()
+                    }
                     Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
                 }
             } catch (e: Exception) {
@@ -76,6 +80,8 @@ class PassengerViewModel : ViewModel() {
 
                 } else {
 
+
+
                     val errorMessage = try {
                         val errorJson = response.errorBody()?.string()
                         val obj = Gson().fromJson(errorJson, JsonObject::class.java)
@@ -86,6 +92,10 @@ class PassengerViewModel : ViewModel() {
 
                     bookingState.value = BookingState.Error(errorMessage)
                     Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
+
+                    if(response.code() == 401){
+                        GlobalVM.authViewModel.logout()
+                    }
                 }
             } catch (e: Exception) {
                 bookingState.value = BookingState.Error(
@@ -123,6 +133,10 @@ class PassengerViewModel : ViewModel() {
 
                     bookingState.value = BookingState.Error(errorMessage)
                     Log.e("PassengerViewModel", "Error fetching bookings: ${response.message()}")
+
+                    if(response.code() == 401){
+                        GlobalVM.authViewModel.logout()
+                    }
                 }
             } catch (e: Exception) {
                 bookingState.value = BookingState.Error(

@@ -12,11 +12,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.grabot.ui.AppNavigation
+import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.ui.theme.GraBotTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+
 
         enableEdgeToEdge()
         setContent {
@@ -30,6 +33,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+object GlobalVM {
+    lateinit var authViewModel: AuthViewModel
+}
+
 
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {

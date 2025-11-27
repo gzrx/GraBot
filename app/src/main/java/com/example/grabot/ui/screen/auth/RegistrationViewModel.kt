@@ -9,7 +9,9 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
+import com.example.grabot.model.User
 import com.example.grabot.ui.imageUpload.getPartFromUri
 import com.google.gson.Gson
 import com.google.gson.JsonObject
@@ -18,7 +20,7 @@ import kotlinx.coroutines.launch
 sealed class RegisterState {
     data object Idle : RegisterState()
     data object Loading : RegisterState()
-    data class Success(val user: RegisteredUser) : RegisterState()
+    data class Success(val user: User) : RegisterState()
     data class Error(val message: String) : RegisterState()
 }
 
@@ -57,6 +59,10 @@ class RegistrationViewModel : ViewModel() {
 
     private val _registerState = MutableLiveData<RegisterState>(RegisterState.Idle)
     val registerState: LiveData<RegisterState> = _registerState
+    fun setRegisterState(state: RegisterState) {
+        _registerState.value = state
+    }
+
 
     fun registerPassenger() {
         viewModelScope.launch {
@@ -236,6 +242,7 @@ class RegistrationViewModel : ViewModel() {
                 _registerState.value = RegisterState.Success(
                     user = response.body()!!.user
                 )
+                GlobalVM.authViewModel.setAuthState(AuthState.Success(response.body()!!.user))
             } else {
                 val errorJson = response.errorBody()?.string()
                 val obj = Gson().fromJson(errorJson, JsonObject::class.java)
@@ -250,6 +257,11 @@ class RegistrationViewModel : ViewModel() {
     private var _uploadState = MutableLiveData<UploadState>(UploadState.Idle)
 
     val uploadState: LiveData<UploadState> = _uploadState
+
+    fun setUploadState(state: UploadState) {
+        _uploadState.value = state
+    }
+
 
 
     fun uploadProfileImage(uri: Uri, context: Context) {

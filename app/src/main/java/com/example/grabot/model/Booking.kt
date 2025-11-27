@@ -1,5 +1,6 @@
 package com.example.grabot.model
 
+import com.example.grabot.ui.screen.auth.RegisteredPassenger
 import com.google.gson.annotations.SerializedName
 
 
@@ -35,7 +36,8 @@ data class User(
     val userRole: String,
     val phone: String,
     val createdAt: String,
-    val profileImageUrl: String
+    val profileImageUrl: String,
+    val driver: Driver?
 )
 
 
