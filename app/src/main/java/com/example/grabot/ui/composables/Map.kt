@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import com.example.grabot.R
 import com.example.grabot.model.Location
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -47,16 +49,21 @@ fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null) {
             mapView.overlays.removeAll { it is Marker }
 
             // Helper to create and add a marker
-            fun addMarker(location: Location, title: String) {
+            fun addMarker(location: Location, title: String, isPerson: Boolean = false) {
                 val marker = Marker(mapView).apply {
                     position = GeoPoint(location.latitude, location.longitude)
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                     this.title = title
+                    if (isPerson)
+                        icon = ContextCompat.getDrawable(
+                            mapView.context,
+                            R.drawable.red_person
+                        )
                 }
                 mapView.overlays.add(marker)
             }
 
-            fromLocation?.let { addMarker(it, "From") }
+            fromLocation?.let { addMarker(it, "From", true) }
             toLocation?.let { addMarker(it, "To") }
 
             when {
