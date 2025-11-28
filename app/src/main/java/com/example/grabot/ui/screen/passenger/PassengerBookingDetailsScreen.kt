@@ -126,7 +126,7 @@ fun PassengerBookingDetailsScreen(
 
             stableBooking.value?.let { booking ->
                 DetailRow("Price", "RM ${booking.fare}")
-                DetailRow("Distance", "${String.format("%.1f",booking.distance)} km")
+                DetailRow("Distance", "${String.format("%.1f", booking.distance)} km")
                 DetailRow("Passenger", "${booking.passengerCount} people")
             } ?: run {
                 DetailRow("Price", "RM ?")
@@ -205,9 +205,6 @@ fun PassengerBookingDetailsScreen(
                                         .background(Color.LightGray)
                                 )
                             }
-
-
-
                             Spacer(modifier = Modifier.width(12.dp))
 
                             Column(
@@ -240,6 +237,8 @@ fun PassengerBookingDetailsScreen(
                                     color = Color.Gray
                                 )
                             }
+
+
                         }
 
                         Spacer(modifier = Modifier.height(24.dp))
@@ -274,6 +273,85 @@ fun PassengerBookingDetailsScreen(
                             )
                         ) {
                             Text("Booking Canceled", fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+
+                    "COMPLETED" -> {
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color(0xFFF5F5F5), RoundedCornerShape(14.dp))
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+
+                            Column(
+                                verticalArrangement = Arrangement.Top,
+                            ) {
+                                Text(
+                                    text = "Driver",
+                                    fontWeight = FontWeight.Normal,
+                                    color = Color.Black,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.width(65.dp)
+                                )
+
+                                Box(
+                                    modifier = Modifier
+                                        .size(65.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.LightGray)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+
+                            Column(
+                                modifier = Modifier.weight(2f)
+                            ) {
+
+                                Text(
+                                    text = booking.driver?.user?.name ?: "Test Driver",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp
+                                )
+
+                                Text(
+                                    "${booking.driver?.platNumber ?: "ABC123"} | ${booking.driver?.carBrand} ${booking.driver?.model}",
+                                    fontWeight = FontWeight.Medium,
+                                    fontSize = 13.sp
+                                )
+
+                                Spacer(modifier = Modifier.height(2.dp))
+
+                                Text(
+                                    "April 3, 2022 | 08:00 AM",
+                                    fontSize = 12.sp,
+                                    color = Color.Gray
+                                )
+
+                                Text(
+                                    "Tel: ${booking.driver?.user?.phone}",
+                                    fontSize = 12.sp,
+                                    color = Color.Gray
+                                )
+                            }
+
+                        }
+
+                        OutlinedButton(
+                            onClick = { passengerViewModel.canceledBooking(booking.bookId) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp),
+                            enabled = false,
+                            shape = RoundedCornerShape(12.dp),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                disabledContainerColor = Color.LightGray,
+                                disabledContentColor = Color.White
+                            )
+                        ) {
+                            Text("Booking Completed", fontWeight = FontWeight.SemiBold)
                         }
                     }
 
