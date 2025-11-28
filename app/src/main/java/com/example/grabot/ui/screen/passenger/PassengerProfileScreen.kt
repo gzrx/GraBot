@@ -120,6 +120,7 @@ fun PassengerProfileScreen(
                     model = "https://128.199.120.76/${user.profileImageUrl}",
                     contentDescription = "Selected Image",
                     contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
 

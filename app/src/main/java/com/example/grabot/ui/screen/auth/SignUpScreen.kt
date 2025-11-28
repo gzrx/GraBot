@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.grabot.ui.composables.GrabotButton
 import com.example.grabot.ui.composables.MinimalDialog
 import com.example.grabot.ui.imageUpload.ImagePicker
 
@@ -198,29 +199,32 @@ fun Step2_UserRegistrationForm(
 
 
     Row {
-        TextButton(
+        GrabotButton(
             onClick = {
                 backStep()
-            }
+            },
+            modifier = Modifier.width(150.dp)
         ) {
             Text("Back")
         }
         Spacer(modifier = Modifier.width(16.dp))
 
         if (registrationViewModel.userRole == "PASSENGER") {
-            Button(
+            GrabotButton(
                 onClick = {
                     registrationViewModel.registerPassenger()
                     showDialog = true
-                }
+                },
+                modifier = Modifier.width(150.dp)
             ) {
                 Text("Register")
             }
         } else {
-            Button(
+            GrabotButton(
                 onClick = {
                     nextStep()
-                }
+                },
+                modifier = Modifier.width(150.dp)
             ) {
                 Text("Next")
             }
@@ -396,14 +400,20 @@ fun Step3_VehicleRegistrationForm(
 
 
     Row {
-        TextButton(onClick = onBack) {
+        GrabotButton(
+            onClick = onBack,
+            modifier = Modifier.width(150.dp)
+        ) {
             Text("Back")
         }
         Spacer(modifier = Modifier.width(16.dp))
-        Button(onClick = {
-            showDialog = true
-            registrationViewModel.registerDriver()
-        }) {
+        GrabotButton(
+            onClick = {
+                showDialog = true
+                registrationViewModel.registerDriver()
+            },
+            modifier = Modifier.width(150.dp)
+        ) {
             Text("Register")
         }
     }
