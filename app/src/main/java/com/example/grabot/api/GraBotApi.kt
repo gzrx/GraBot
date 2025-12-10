@@ -63,9 +63,23 @@ interface GraBotApi {
         @Path("bookingId") placeId: String
     ): Response<Booking>
 
+    @GET("bookings/available")
+    suspend fun getAvailableBooking(
+    ): Response<List<Booking>>
+
     @PATCH("bookings/{bookingId}/cancel")
     suspend fun canceledBooking(
-        @Path("bookingId") placeId: String
+        @Path("bookingId") bookingId: String
+    ): Response<ApiBookingResponse>
+
+    @PATCH("bookings/{bookingId}/reject")
+    suspend fun rejectBooking(
+        @Path("bookingId") bookingId: String
+    ): Response<ApiBookingResponse>
+
+    @PATCH("bookings/{bookingId}/accept")
+    suspend fun acceptBooking(
+        @Path("bookingId") bookingId: String
     ): Response<ApiBookingResponse>
 
     @GET("locations/calculate")

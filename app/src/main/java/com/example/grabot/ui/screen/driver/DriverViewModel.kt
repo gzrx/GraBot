@@ -1,12 +1,197 @@
 package com.example.grabot.ui.screen.driver
 
+
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
+import com.example.grabot.model.Booking
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import kotlinx.coroutines.launch
+import kotlin.String
+
+data class BookingListState(
+    val bookings: List<Booking> = emptyList(),
+    val isLoading: Boolean = false
+)
+
+sealed class BookingState {
+    data object Idle : BookingState()
+    data object Loading : BookingState()
+    data class Success(val booking: Booking) : BookingState()
+    data class Error(val message: String) : BookingState()
+}
 
 
 class DriverViewModel : ViewModel() {
 
     private val grabotApi = RetrofitInstance.grabotApi
+
+    var state by mutableStateOf(BookingListState())
+        private set
+
+    fun fetchAvailableBookings() {
+        viewModelScope.launch {
+
+            try {
+
+
+                state = state.copy(isLoading = true)
+
+                val response = grabotApi.getAvailableBooking()
+
+                if (response.isSuccessful) {
+                    val bookings = response.body()
+                    state = state.copy(bookings = bookings ?: emptyList(), isLoading = false)
+                } else {
+                    if(response.code() == 401 || response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
+                    Log.e("DriverViewModel", "Error fetching bookings: ${response.message()}")
+                }
+            } catch (e: Exception) {
+                Log.e("DriverViewModel", "Error fetching bookings: ${e.message}")
+            }
+        }
+    }
+
+    var bookingState = MutableLiveData<BookingState>(BookingState.Idle)
+        private set
+
+    fun fetchBooking(id: String) {
+        viewModelScope.launch {
+
+            try {
+
+
+                bookingState.value = BookingState.Loading
+
+
+                val response = grabotApi.getBooking(id)
+
+                if (response.isSuccessful) {
+                    val booking = response.body()
+                    bookingState.value = BookingState.Success(booking!!)
+
+                } else {
+
+
+
+                    val errorMessage = try {
+                        val errorJson = response.errorBody()?.string()
+                        val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                        obj.get("message")?.asString ?: "Unexpected server error"
+                    } catch (_: Exception) {
+                        "Unexpected error: ${response.code()}"
+                    }
+
+                    bookingState.value = BookingState.Error(errorMessage)
+                    Log.e("PassengerViewModel", "Error fetching booking: ${response.message()}")
+
+                    if(response.code() == 401 || response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
+                }
+            } catch (e: Exception) {
+                bookingState.value = BookingState.Error(
+                    e.message ?: "Network error occurred"
+                )
+
+            }
+        }
+    }
+
+    fun rejectBooking(id: String) {
+        viewModelScope.launch {
+
+            try {
+
+
+                bookingState.value = BookingState.Loading
+
+
+                val response = grabotApi.rejectBooking(id)
+
+                if (response.isSuccessful) {
+                    val booking = response.body()!!.booking
+                    bookingState.value = BookingState.Success(booking)
+
+                } else {
+
+                    if(response.code() == 401 || response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
+
+                    val errorMessage = try {
+                        val errorJson = response.errorBody()?.string()
+                        val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                        obj.get("message")?.asString ?: "Unexpected server error"
+                    } catch (_: Exception) {
+                        "Unexpected error: ${response.code()}"
+                    }
+
+                    bookingState.value = BookingState.Error(errorMessage)
+                    Log.e("DriverViewModel", "Error reject booking: ${response.message()}")
+
+
+                }
+            } catch (e: Exception) {
+                bookingState.value = BookingState.Error(
+                    e.message ?: "Network error occurred"
+                )
+
+            }
+        }
+    }
+
+    fun acceptBooking(id: String) {
+        viewModelScope.launch {
+
+            try {
+
+
+                bookingState.value = BookingState.Loading
+
+
+                val response = grabotApi.acceptBooking(id)
+
+                if (response.isSuccessful) {
+                    val booking = response.body()!!.booking
+                    bookingState.value = BookingState.Success(booking)
+
+                } else {
+
+                    if(response.code() == 401 || response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
+
+                    val errorMessage = try {
+                        val errorJson = response.errorBody()?.string()
+                        val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                        obj.get("message")?.asString ?: "Unexpected server error"
+                    } catch (_: Exception) {
+                        "Unexpected error: ${response.code()}"
+                    }
+
+                    bookingState.value = BookingState.Error(errorMessage)
+                    Log.e("DriverViewModel", "Error accept booking: ${response.message()}")
+
+
+                }
+            } catch (e: Exception) {
+                bookingState.value = BookingState.Error(
+                    e.message ?: "Network error occurred"
+                )
+
+            }
+        }
+    }
 
 
 }
