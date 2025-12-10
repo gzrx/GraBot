@@ -1,137 +1,283 @@
 package com.example.grabot.ui.screen.driver
 
 import android.annotation.SuppressLint
-import androidx.compose.foundation.*
+import android.content.Intent
+import android.net.Uri
+import android.util.Log
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.platform.LocalContext
+import com.example.grabot.model.Booking
+import com.example.grabot.model.Location
 import com.example.grabot.ui.composables.LocationField
-import com.example.grabot.ui.screen.passenger.DetailRow
+import com.example.grabot.ui.composables.OsmMapView
+import kotlinx.coroutines.delay
+import androidx.compose.ui.platform.LocalContext
+
+
+@Composable
+fun LocationField(value: String, icon: @Composable () -> Unit, enabled: Boolean) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .background(Color(0xFFF0F0F0), RoundedCornerShape(8.dp))
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        icon()
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(value, fontWeight = FontWeight.Medium, color = if (enabled) Color.Black else Color.Gray)
+    }
+}
+
+@Composable
+fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null) {
+    // Basic placeholder
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFEFEFEF)),
+        contentAlignment = Alignment.Center
+    ) {
+        Text("Map View Placeholder", color = Color.Gray)
+        // Add map pins/icons for visual alignment (similar to previous version)
+    }
+}
+
+
+@Composable
+fun DetailRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            fontWeight = FontWeight.Normal,
+            color = Color.Black,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = value,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.Black
+        )
+    }
+}
 
 @SuppressLint("DefaultLocale")
 @Composable
 fun DriverBookingDetailsScreen(
     navController: NavHostController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    driverViewModel: DriverViewModel,
+    bookingId: String?
 ) {
-    val GreenAccept = Color(0xFF4CAF50)
+    val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        // Reduced polling interval as the screen is only for a quick decision
+        while (true) {
+            driverViewModel.fetchBooking(bookingId?.ifEmpty { "booking_001" } ?: "booking_001")
+            delay(5_000)
+        }
+    }
+
+    val bookingState = driverViewModel.bookingState.observeAsState()
+    val stableBooking = remember { mutableStateOf<Booking?>(null) }
+
+    LaunchedEffect(bookingState.value) {
+        val current = bookingState.value
+        if (current is BookingState.Success) {
+            val newBooking = current.booking
+            if (stableBooking.value != newBooking) {
+                stableBooking.value = newBooking
+                Log.d("DriverBooking", "Booking updated $newBooking")
+            }
+        } else if (current is BookingState.Error) {
+            Log.e("DriverBooking", "Error fetching booking: ${current.message}")
+        }
+    }
+
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFF7F7F7)),
+            .background(Color(0xFFF7F7F7))
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        // MAP AREA
+        // --- Map Section ---
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(380.dp)
-                .background(Color(0xFFEFEFEF)),
-            contentAlignment = Alignment.Center
+                .height(280.dp)
+                .background(Color(0xFFEFEFEF))
         ) {
-            Text("Map View", color = Color.Gray)
+            stableBooking.value?.let { booking ->
+                OsmMapView(
+                    fromLocation = booking.fromLocation,
+                    toLocation = booking.toLocation
+                )
+            } ?: OsmMapView()
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.White, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                .padding(horizontal = 20.dp)
-                .verticalScroll(rememberScrollState())
+                .background(
+                    Color.White,
+                    RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                )
+                .padding(20.dp)
         ) {
 
-            // Apply top padding inside the card, just below the rounded corner
-            Spacer(modifier = Modifier.height(20.dp))
+            // Pickup/Dropoff Fields
+            stableBooking.value?.let { booking ->
+                LocationField(
+                    value = booking.fromLocation?.name ?: "Loading...",
+                    icon = { Icon(Icons.Default.Person, null, tint = Color.Black) },
+                    enabled = false
+                )
+                LocationField(
+                    value = booking.toLocation?.name ?: "Loading...",
+                    icon = { Icon(Icons.Default.LocationOn, null, tint = Color.Red) },
+                    enabled = false
+                )
+            } ?: run {
+                LocationField(
+                    value = "...",
+                    icon = { Icon(Icons.Default.Person, null, tint = Color.Black) },
+                    enabled = false
+                )
+                LocationField(
+                    value = "...",
+                    icon = { Icon(Icons.Default.LocationOn, null, tint = Color.Red) },
+                    enabled = false
+                )
+            }
 
-            // LOCATION FIELDS
-            LocationField(
-                value = "Kolej Ibu Zain",
-                icon = { Icon(Icons.Default.Person, null) },
-                enabled = false
-            )
-            LocationField(
-                value = "Pusanika",
-                icon = { Icon(Icons.Default.LocationOn, null) },
-                enabled = false
-            )
+            // Price/Distance Details
+            stableBooking.value?.let { booking ->
+                DetailRow("Price", "RM ${String.format("%.2f", booking.fare)}")
+                DetailRow("Distance", "${String.format("%.1f", booking.distance)} km")
+                DetailRow("Passenger", "${booking.passengerCount} people")
+            } ?: run {
+                DetailRow("Price", "RM ?")
+                DetailRow("Distance", "? km")
+                DetailRow("Passenger", "? people")
+            }
 
-            // STATIC DETAIL ROWS
-            DetailRow("Price", "RM 4.00")
-            DetailRow("Distance", "3.4 km")
-            DetailRow("Passenger", "1 person")
+            // Map/Navigation Buttons (Removed for this minimalist flow as they aren't needed pre-acceptance)
 
             Spacer(Modifier.height(10.dp))
             HorizontalDivider(thickness = 1.dp, color = Color(0xFFE0E0E0))
+            Spacer(Modifier.height(10.dp))
 
+            // --- Action Buttons (Only for SEARCHING/PENDING_ACCEPTANCE) ---
+            stableBooking.value?.let { booking ->
+                when (booking.status) {
+                    "SEARCHING", "PENDING_ACCEPTANCE" -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            // 1. Accept Button
+                            OutlinedButton(
+                                onClick = {
+                                    driverViewModel.acceptBooking(booking.bookId)
+                                    // Navigate back to the main dashboard/screen after decision
+                                    navController.popBackStack()
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(50.dp),
+                                border = BorderStroke(2.dp, Color(0xFF4CAF50)), // Green Outline
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = Color.White,
+                                    contentColor = Color(0xFF4CAF50) // Green Text
+                                )
+                            ) {
+                                Text("Accept", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                            }
 
-        } // End of the white details Column
+                            // 2. Ignore Button
+                            Button(
+                                onClick = {
+                                    driverViewModel.rejectBooking(booking.bookId)
+                                    // Navigate back to the main dashboard/screen after decision
+                                    navController.popBackStack()
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(50.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFFC0C0C0), // Filled Grey
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text("Ignore", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                            }
+                        }
+                    }
 
-        // -----------------------------------------------------------------
-        // BUTTON SECTION (Moved to the bottom of the main screen Column)
-        // -----------------------------------------------------------------
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.White)
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 1.dp, top = 20.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-
-            OutlinedButton(
-                onClick = { /* TODO: Implement later */ },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp),
-                border = BorderStroke(2.dp, GreenAccept),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = Color.White,
-                    contentColor = GreenAccept
-                )
-            ) {
-                Text("Accept", fontWeight = FontWeight.SemiBold)
+                    else -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                "Ride Status: ${booking.status}",
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.Gray
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text("Returning to dashboard...")
+                            // Auto popBackStack after a small delay if status is not SEARCHING
+                            LaunchedEffect(Unit) {
+                                delay(1500)
+                                navController.popBackStack()
+                            }
+                        }
+                    }
+                }
+            } ?: run {
+                if (bookingState.value is BookingState.Loading) {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally).padding(16.dp))
+                }
             }
 
-            Spacer(modifier = Modifier.width(11.dp))
-
-            Button(
-                onClick = { /* TODO: Implement later */ },
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF9E9E9E),
-                    contentColor = Color.White
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text("Ignore", fontWeight = FontWeight.SemiBold)
-            }
+            Spacer(Modifier.height(20.dp))
         }
     }
-}
-
-
-@Preview(showBackground = true)
-@Composable
-fun PreviewDriverBookingDetailsScreen() {
-    DriverBookingDetailsScreen(
-        navController = NavHostController(LocalContext.current)
-    )
 }

@@ -26,6 +26,8 @@ import com.example.grabot.ui.screen.passenger.PassengerBookingHistoryScreen
 import com.example.grabot.ui.screen.passenger.PassengerCreateBookingScreen
 import com.example.grabot.ui.screen.passenger.PassengerPager
 import com.example.grabot.ui.screen.passenger.PassengerViewModel
+import com.example.grabot.ui.screen.driver.DriverBookingDetailsScreen
+
 import org.osmdroid.config.Configuration
 
 @Composable
@@ -184,10 +186,20 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     driverViewModel = driverViewModel
                 )
             }
+            composable(
+                route = "driver_booking_details/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val id = backStackEntry.arguments?.getString("id")
+
+                DriverBookingDetailsScreen(
+                    navController = navController,
+                    modifier = modifier,
+                    driverViewModel = driverViewModel,
+                    bookingId = id ?: "booking_001"
+                )
+            }
         }
-
-
     }
-
 }
 
