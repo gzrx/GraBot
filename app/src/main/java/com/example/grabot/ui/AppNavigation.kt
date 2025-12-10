@@ -2,15 +2,11 @@ package com.example.grabot.ui
 
 import android.content.Context
 import android.util.Log
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -23,12 +19,13 @@ import com.example.grabot.ui.screen.auth.AuthState
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.ui.screen.auth.LoginScreen
 import com.example.grabot.ui.screen.auth.SignUpScreen
+import com.example.grabot.ui.screen.driver.DriverDashboardScreen
+import com.example.grabot.ui.screen.driver.DriverViewModel
 import com.example.grabot.ui.screen.passenger.PassengerBookingDetailsScreen
 import com.example.grabot.ui.screen.passenger.PassengerBookingHistoryScreen
 import com.example.grabot.ui.screen.passenger.PassengerCreateBookingScreen
 import com.example.grabot.ui.screen.passenger.PassengerPager
 import com.example.grabot.ui.screen.passenger.PassengerViewModel
-import com.example.grabot.ui.screen.passenger.TopDashboardBar
 import org.osmdroid.config.Configuration
 
 @Composable
@@ -48,6 +45,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     val authViewModel: AuthViewModel = GlobalVM.authViewModel
 
     val passengerViewModel: PassengerViewModel = viewModel()
+
+    val driverViewModel: DriverViewModel = viewModel()
 
     val authState = authViewModel.authState.observeAsState()
 
@@ -138,23 +137,6 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 )
             }
 
-//            composable("passenger_dashboard") {
-//                PassengerDashboardScreen(
-//                    navController = navController,
-//                    modifier = modifier,
-//                    authViewModel = authViewModel,
-//                    passengerViewModel = passengerViewModel
-//                )
-//            }
-//
-//            composable("passenger_profile") {
-//                PassengerProfileScreen(
-//                    navController = navController,
-//                    modifier = modifier,
-//                    authViewModel = authViewModel
-//                )
-//            }
-
             composable("passenger_booking_history") {
                 PassengerBookingHistoryScreen(
                     navController = navController,
@@ -189,19 +171,18 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             }
 
         }
+
         navigation(
             startDestination = "driver_dashboard",
             route = "driver"
         ) {
             composable("driver_dashboard") {
-
-                Column(
-                    modifier = modifier.padding(16.dp)
-                ) {
-                    TopDashboardBar(onLogout = { authViewModel.logout() })
-                }
-                Text(text = "Driver Dashboard")
-
+                DriverDashboardScreen(
+                    navController = navController,
+                    modifier = modifier,
+                    authViewModel = authViewModel,
+                    driverViewModel = driverViewModel
+                )
             }
         }
 
