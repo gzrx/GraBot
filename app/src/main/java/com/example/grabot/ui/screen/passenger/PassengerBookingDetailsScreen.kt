@@ -2,6 +2,8 @@ package com.example.grabot.ui.screen.passenger
 
 import android.annotation.SuppressLint
 import android.util.Log
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.*
@@ -30,6 +32,9 @@ import com.example.grabot.ui.composables.LocationField
 import com.example.grabot.ui.composables.OsmMapView
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import kotlinx.coroutines.delay
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
 
 @SuppressLint("DefaultLocale")
 @Composable
@@ -40,7 +45,7 @@ fun PassengerBookingDetailsScreen(
     passengerViewModel: PassengerViewModel,
     bookingId: String?
 ) {
-
+    val context = LocalContext.current
     LaunchedEffect(Unit) {
 
         while (true) {
@@ -48,6 +53,7 @@ fun PassengerBookingDetailsScreen(
             delay(10_000) // wait for 10 seconds
         }
     }
+
 
     val bookingState = passengerViewModel.bookingState.observeAsState()
 
@@ -67,7 +73,8 @@ fun PassengerBookingDetailsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFF7F7F7)),
+            .background(Color(0xFFF7F7F7))
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
@@ -134,6 +141,64 @@ fun PassengerBookingDetailsScreen(
                 DetailRow("Passenger", "? people")
             }
 
+            stableBooking.value?.let { booking ->
+
+                val fromLat = booking.fromLocation?.latitude ?: 0.0
+                val fromLng = booking.fromLocation?.longitude ?: 0.0
+                val toLat = booking.toLocation?.latitude ?: 0.0
+                val toLng = booking.toLocation?.longitude ?: 0.0
+
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp) // ruang antara button
+                ) {
+                Button(
+                    onClick = {
+                        val uri = Uri.parse(
+                            "https://www.google.com/maps/dir/?api=1" +
+                                    "&origin=$fromLat,$fromLng" +
+                                    "&destination=$toLat,$toLng" +
+                                    "&travelmode=driving"
+                        )
+                        val intent = Intent(Intent.ACTION_VIEW, uri)
+                        context.startActivity(intent)
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp),
+                    shape = RoundedCornerShape(12.dp),
+
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Black,
+                        contentColor = Color.White
+                    ) ){
+                    Text(" Google Maps", fontWeight = FontWeight.SemiBold)
+                }
+
+                Spacer(Modifier.height(10.dp))
+
+                Button(
+                    onClick = {
+                        val wazeUri = Uri.parse("waze://?ll=$toLat,$toLng&navigate=yes")
+                        val intent = Intent(Intent.ACTION_VIEW, wazeUri)
+                        context.startActivity(intent)
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp),
+
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.Black,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text("Waze", fontWeight = FontWeight.SemiBold)
+                }
+            }
+                Spacer(Modifier.height(10.dp))
+            }
             Spacer(Modifier.height(10.dp))
             HorizontalDivider(thickness = 1.dp, color = Color(0xFFE0E0E0))
             Spacer(Modifier.height(10.dp))
