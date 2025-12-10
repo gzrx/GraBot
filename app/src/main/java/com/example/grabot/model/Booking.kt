@@ -15,8 +15,14 @@ data class Booking(
     val distance: Float,
     val driverUsername: String?,
     val driver: Driver?,
+    val passenger: Passenger?,
     val toLocation: Location?,
     val fromLocation: Location?
+)
+
+data class Passenger (
+    val username: String,
+    val user: User?
 )
 
 data class Driver(

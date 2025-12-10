@@ -34,7 +34,6 @@ fun PassengerCreateBookingScreen(
     authViewModel: AuthViewModel,
     passengerViewModel: PassengerViewModel
 ) {
-    // States
 
 
     val createBookingViewModel: CreateBookingViewModel = viewModel()
@@ -186,7 +185,7 @@ fun PassengerCreateBookingScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                (1..4).forEach { number ->
+                (1..6).forEach { number ->
                     Button(
                         onClick = { passengers.value = number },
                         shape = RoundedCornerShape(50),

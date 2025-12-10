@@ -73,7 +73,7 @@ fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null) {
                     val dLat = abs(fromLocation.latitude - toLocation.latitude)
                     val dLon = abs(fromLocation.longitude - toLocation.longitude)
                     val h = kotlin.math.sqrt(dLat * dLat + dLon * dLon)
-                    val z = 10 - log2(h)
+                    val z = 10 - log2(h) - 1
                     Log.d("map", "z: $z")
 
                     controller.setZoom(z)

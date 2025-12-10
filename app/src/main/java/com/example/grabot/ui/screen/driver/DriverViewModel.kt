@@ -36,7 +36,13 @@ class DriverViewModel : ViewModel() {
     var state by mutableStateOf(BookingListState())
         private set
 
-    fun fetchAvailableBookings() {
+    fun fetchAvailableBookings(
+        minPrice: Int? = null,
+        maxPrice: Int? = null,
+        minDistance: Int? = null,
+        maxDistance: Int? = null,
+        maxPassenger: Int? = null
+    ) {
         viewModelScope.launch {
 
             try {
@@ -44,7 +50,13 @@ class DriverViewModel : ViewModel() {
 
                 state = state.copy(isLoading = true)
 
-                val response = grabotApi.getAvailableBooking()
+                val response = grabotApi.getAvailableBooking(
+                    maxFare = maxPrice,
+                    minFare = minPrice,
+                    maxDistance = maxDistance,
+                    minDistance = minDistance,
+                    maxPassengerCount = maxPassenger
+                )
 
                 if (response.isSuccessful) {
                     val bookings = response.body()

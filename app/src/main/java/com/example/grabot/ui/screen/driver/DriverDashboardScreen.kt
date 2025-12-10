@@ -1,25 +1,29 @@
 package com.example.grabot.ui.screen.driver
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MultiChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,18 +34,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import coil.compose.AsyncImage
+import com.example.grabot.model.Booking
 import com.example.grabot.ui.composables.NumberInput
 import com.example.grabot.ui.composables.SingleChoiceSegmentedButtons
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.ui.screen.passenger.TopDashboardBar
+import kotlinx.coroutines.delay
 
 val PRICE_CONSTRAINTS_RM = 1..100
 val DISTANCE_CONSTRAINTS_KM = 0..100
@@ -54,8 +65,22 @@ fun DriverDashboardScreen(
     driverViewModel: DriverViewModel
 ) {
 
+    var priceRange by remember { mutableStateOf(1..20) }
+    var distanceRange by remember { mutableStateOf(0..20) }
+    var passengers by remember { mutableIntStateOf(6) }
+
     LaunchedEffect(Unit) {
-        // Fetch listings
+
+        while (true) {
+            driverViewModel.fetchAvailableBookings(
+                minPrice = priceRange.first,
+                maxPrice = priceRange.last,
+                minDistance = distanceRange.first,
+                maxDistance = distanceRange.last,
+                maxPassenger = passengers
+            )
+            delay(10_000) // wait for 10 seconds
+        }
     }
 
     Column(
@@ -68,9 +93,7 @@ fun DriverDashboardScreen(
         TopDashboardBar(onLogout = { authViewModel.logout() })
 
 
-        var priceRange by remember { mutableStateOf(1..5) }
-        var distanceRange by remember { mutableStateOf(0..5) }
-        var passengers by remember { mutableIntStateOf(0) }
+
 
 
 
@@ -94,7 +117,16 @@ fun DriverDashboardScreen(
                     initialValue = priceRange.first,
                     intRange = PRICE_CONSTRAINTS_RM,
                     visualTransformation = PrefixTransformation("RM "),
-                    onValueChange = { }
+                    onValueChange = {
+                        priceRange = it..priceRange.last
+                        driverViewModel.fetchAvailableBookings(
+                            minPrice = priceRange.first,
+                            maxPrice = priceRange.last,
+                            minDistance = distanceRange.first,
+                            maxDistance = distanceRange.last,
+                            maxPassenger = passengers
+                        )
+                    }
                 )
                 Text(
                     text = "—",
@@ -106,7 +138,16 @@ fun DriverDashboardScreen(
                     initialValue = priceRange.last,
                     intRange = PRICE_CONSTRAINTS_RM,
                     visualTransformation = PrefixTransformation("RM "),
-                    onValueChange = { }
+                    onValueChange = {
+                        priceRange = priceRange.first..it
+                        driverViewModel.fetchAvailableBookings(
+                            minPrice = priceRange.first,
+                            maxPrice = priceRange.last,
+                            minDistance = distanceRange.first,
+                            maxDistance = distanceRange.last,
+                            maxPassenger = passengers
+                        )
+                    }
                 )
             }
             HorizontalDivider()
@@ -126,7 +167,16 @@ fun DriverDashboardScreen(
                     initialValue = distanceRange.first,
                     intRange = DISTANCE_CONSTRAINTS_KM,
                     visualTransformation = SuffixTransformation(" KM"),
-                    onValueChange = { }
+                    onValueChange = {
+                        distanceRange = it..distanceRange.last
+                        driverViewModel.fetchAvailableBookings(
+                            minPrice = priceRange.first,
+                            maxPrice = priceRange.last,
+                            minDistance = distanceRange.first,
+                            maxDistance = distanceRange.last,
+                            maxPassenger = passengers
+                        )
+                    }
                 )
                 Text(
                     text = "—",
@@ -138,7 +188,16 @@ fun DriverDashboardScreen(
                     initialValue = distanceRange.last,
                     intRange = DISTANCE_CONSTRAINTS_KM,
                     visualTransformation = SuffixTransformation(" KM"),
-                    onValueChange = { }
+                    onValueChange = {
+                        distanceRange = distanceRange.first..it
+                        driverViewModel.fetchAvailableBookings(
+                            minPrice = priceRange.first,
+                            maxPrice = priceRange.last,
+                            minDistance = distanceRange.first,
+                            maxDistance = distanceRange.last,
+                            maxPassenger = passengers
+                        )
+                    }
                 )
             }
             HorizontalDivider()
@@ -155,10 +214,17 @@ fun DriverDashboardScreen(
                 )
                 Spacer(modifier = Modifier.weight(.5f))
                 SingleChoiceSegmentedButtons(
-                    options = listOf("1", "2", "3", "4"),
-                    selectedIndex = passengers,
+                    options = listOf("1", "2", "3", "4","5","6"),
+                    selectedIndex = passengers - 1,
                     onOptionSelected = {
-                        passengers = it
+                        passengers = it + 1
+                        driverViewModel.fetchAvailableBookings(
+                            minPrice = priceRange.first,
+                            maxPrice = priceRange.last,
+                            minDistance = distanceRange.first,
+                            maxDistance = distanceRange.last,
+                            maxPassenger = passengers
+                        )
                     }
                 )
             }
@@ -188,9 +254,18 @@ fun DriverDashboardScreen(
         {
             Column(
                 modifier = Modifier
-                    .padding(12.dp)
                     .verticalScroll(rememberScrollState())
             ) {
+
+                driverViewModel.state.bookings.forEach { booking ->
+                    DriverBookingRow(
+                        booking,
+                        onClick = {
+                            navController.navigate("driver_booking_details/${booking.bookId}")
+                        }
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
 
 
 
@@ -236,5 +311,67 @@ class SuffixTransformation(private val suffix: String) : VisualTransformation {
         }
 
         return TransformedText(result, offsetMapping)
+    }
+}
+
+@Composable
+fun DriverBookingRow(
+    booking: Booking,
+    onClick: () -> Unit = {}
+){
+    Row(
+        modifier = Modifier.padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            contentAlignment = Alignment.BottomEnd,
+            modifier = Modifier
+                .size(60.dp)
+                .clip(CircleShape)
+                .border(1.dp, Color.Black, CircleShape)
+        ) {
+            AsyncImage(
+                model = "https://128.199.120.76/${booking.passenger!!.user!!.profileImageUrl}",
+                contentDescription = "Selected Image",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        Column(
+            modifier = Modifier
+                .weight(12f)
+                .padding(start = 16.dp)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.SpaceAround,
+        ) {
+
+            Row(
+                verticalAlignment = Alignment.Bottom
+            ) {
+                Text(booking.passenger!!.username, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.size(8.dp))
+                Text("Just now", fontSize = 10.sp)
+            }
+
+            Column {
+                Text(booking.fromLocation!!.name, overflow = TextOverflow.Ellipsis, maxLines = 1)
+                Text(booking.toLocation!!.name, overflow = TextOverflow.Ellipsis, maxLines = 1)
+            }
+
+        }
+
+        Button(
+            modifier = Modifier.height(40.dp),
+            onClick = onClick,
+            shape = RoundedCornerShape(8.dp),
+            contentPadding = PaddingValues(0.dp),
+            border = BorderStroke(1.dp,Color.Black),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color.White,
+                contentColor = Color.Black
+            )
+        ) {
+            Text("Details", fontSize = 12.sp)
+        }
     }
 }

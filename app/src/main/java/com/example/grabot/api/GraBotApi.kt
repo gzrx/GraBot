@@ -65,6 +65,11 @@ interface GraBotApi {
 
     @GET("bookings/available")
     suspend fun getAvailableBooking(
+        @Query("maxFare") maxFare: Int?,
+        @Query("minFare") minFare: Int?,
+        @Query("maxDistance") maxDistance: Int?,
+        @Query("minDistance") minDistance: Int?,
+        @Query("maxPassengerCount") maxPassengerCount: Int?
     ): Response<List<Booking>>
 
     @PATCH("bookings/{bookingId}/cancel")

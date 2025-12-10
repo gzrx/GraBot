@@ -1,10 +1,7 @@
 package com.example.grabot.ui.screen.driver
 
 import android.annotation.SuppressLint
-import android.content.Intent
-import android.net.Uri
 import android.util.Log
-import androidx.compose.animation.core.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.BorderStroke
@@ -22,8 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
@@ -203,17 +198,15 @@ fun DriverBookingDetailsScreen(
             // --- Action Buttons (Only for SEARCHING/PENDING_ACCEPTANCE) ---
             stableBooking.value?.let { booking ->
                 when (booking.status) {
-                    "SEARCHING", "PENDING_ACCEPTANCE" -> {
+                    "SEARCHING" -> {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            // 1. Accept Button
                             OutlinedButton(
                                 onClick = {
                                     driverViewModel.acceptBooking(booking.bookId)
-                                    // Navigate back to the main dashboard/screen after decision
-                                    navController.popBackStack()
+                                    driverViewModel.fetchBooking(booking.bookId)
                                 },
                                 modifier = Modifier
                                     .weight(1f)
@@ -232,7 +225,6 @@ fun DriverBookingDetailsScreen(
                             Button(
                                 onClick = {
                                     driverViewModel.rejectBooking(booking.bookId)
-                                    // Navigate back to the main dashboard/screen after decision
                                     navController.popBackStack()
                                 },
                                 modifier = Modifier
@@ -250,24 +242,27 @@ fun DriverBookingDetailsScreen(
                     }
 
                     else -> {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            Text(
-                                "Ride Status: ${booking.status}",
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.Gray
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            Text("Returning to dashboard...")
-                            // Auto popBackStack after a small delay if status is not SEARCHING
-                            LaunchedEffect(Unit) {
-                                delay(1500)
-                                navController.popBackStack()
+                            OutlinedButton(
+                                onClick = {
+
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(50.dp),
+                                border = BorderStroke(2.dp, Color(0xFF3921D2)), // Green Outline
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = Color.White,
+                                    contentColor = Color(0xFF2427D2) // Green Text
+                                )
+                            ) {
+                                Text("Pickup", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                             }
+
                         }
                     }
                 }
