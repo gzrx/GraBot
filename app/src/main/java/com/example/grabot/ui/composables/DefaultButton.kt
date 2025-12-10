@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun GrabotButton(
-    modifier: Modifier = Modifier.Companion,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
     isEnabled: Boolean = true,
     content: @Composable RowScope.() -> Unit

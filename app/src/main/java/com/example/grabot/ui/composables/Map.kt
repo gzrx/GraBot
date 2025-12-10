@@ -45,10 +45,8 @@ fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null) {
         update = { mapView ->
             val controller = mapView.controller
 
-            // Clear old markers on every update to prevent duplicates
             mapView.overlays.removeAll { it is Marker }
 
-            // Helper to create and add a marker
             fun addMarker(location: Location, title: String, isPerson: Boolean = false) {
                 val marker = Marker(mapView).apply {
                     position = GeoPoint(location.latitude, location.longitude)
@@ -101,7 +99,7 @@ fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null) {
                 }
             }
 
-            mapView.invalidate()  // Refresh the map to show markers
+            mapView.invalidate()
         }
     )
 }
