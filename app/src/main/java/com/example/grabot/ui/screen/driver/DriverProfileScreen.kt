@@ -202,7 +202,7 @@ fun DriverProfileScreen(
                     )
                     driverViewModel.updateCarDetails(
                         driverId = user.username,
-                        brand = carModel,
+                        model = carModel,
                         plate = numberPlate,
                         color = carColor
                     )

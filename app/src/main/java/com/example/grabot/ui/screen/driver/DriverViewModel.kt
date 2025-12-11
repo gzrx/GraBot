@@ -46,13 +46,13 @@ class DriverViewModel : ViewModel() {
 
     val carUpdateState = MutableLiveData<CarUpdateState>(CarUpdateState.Idle)
 
-    fun updateCarDetails(driverId: String, brand: String, plate: String, color: String) {
+    fun updateCarDetails(driverId: String, model: String, plate: String, color: String) {
         carUpdateState.value = CarUpdateState.Loading
 
         viewModelScope.launch {
             try {
                 val updateBody = mapOf(
-                    "carBrand" to brand,
+                    "carModel" to model,
                     "platNumber" to plate,
                     "carColor" to color
                 )
