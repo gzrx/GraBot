@@ -1,6 +1,8 @@
 package com.example.grabot.ui.screen.driver
 
 import android.annotation.SuppressLint
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -188,7 +190,64 @@ fun DriverBookingDetailsScreen(
                 DetailRow("Distance", "? km")
                 DetailRow("Passenger", "? people")
             }
+            stableBooking.value?.let { booking ->
 
+                val fromLat = booking.fromLocation?.latitude ?: 0.0
+                val fromLng = booking.fromLocation?.longitude ?: 0.0
+                val toLat = booking.toLocation?.latitude ?: 0.0
+                val toLng = booking.toLocation?.longitude ?: 0.0
+
+                Spacer(Modifier.height(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp) // ruang antara button
+                ) {
+                    Button(
+                        onClick = {
+                            val uri = Uri.parse(
+                                "https://www.google.com/maps/dir/?api=1" +
+                                        "&origin=$fromLat,$fromLng" +
+                                        "&destination=$toLat,$toLng" +
+                                        "&travelmode=driving"
+                            )
+                            val intent = Intent(Intent.ACTION_VIEW, uri)
+                            context.startActivity(intent)
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp),
+                        shape = RoundedCornerShape(12.dp),
+
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Black,
+                            contentColor = Color.White
+                        ) ){
+                        Text(" Google Maps", fontWeight = FontWeight.SemiBold)
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+
+                    Button(
+                        onClick = {
+                            val wazeUri = Uri.parse("waze://?ll=$toLat,$toLng&navigate=yes")
+                            val intent = Intent(Intent.ACTION_VIEW, wazeUri)
+                            context.startActivity(intent)
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(50.dp),
+
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Black,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text("Waze", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+            }
             // Map/Navigation Buttons (Removed for this minimalist flow as they aren't needed pre-acceptance)
 
             Spacer(Modifier.height(10.dp))
