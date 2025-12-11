@@ -107,15 +107,11 @@ interface GraBotApi {
         @Body body: Map<String, String>
     ): Response<ApiUserResponse>
 
-    @GET("drivers/{driverId}/car")
-    suspend fun getDriverCarDetails(
-        @Path("driverId") driverId: String
-    ): Response<Driver> // <--- Use existing Driver model
 
-    @PUT("drivers/{driverId}/car")
+    @PATCH("drivers/{driverId}/car")
     suspend fun updateDriverCarDetails(
         @Path("driverId") driverId: String,
-        @Body body: Map<String, String> // We still send key-value pairs
-    ): Response<Driver> // Use existing Driver model
+        @Body body: Map<String, String>
+    ): Response<Driver>
 
 }

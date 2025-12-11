@@ -51,11 +51,9 @@ class DriverViewModel : ViewModel() {
 
         viewModelScope.launch {
             try {
-                // IMPORTANT: Use keys that match your API's expected update body,
-                // and the plate number field from your Driver model (`platNumber`).
                 val updateBody = mapOf(
                     "carBrand" to brand,
-                    "platNumber" to plate, // Use platNumber for consistency
+                    "platNumber" to plate,
                     "carColor" to color
                 )
 
