@@ -25,42 +25,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.grabot.model.Booking
-import com.example.grabot.model.Location
 import com.example.grabot.ui.composables.LocationField
 import com.example.grabot.ui.composables.OsmMapView
 import kotlinx.coroutines.delay
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 
 
-@Composable
-fun LocationField(value: String, icon: @Composable () -> Unit, enabled: Boolean) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp)
-            .background(Color(0xFFF0F0F0), RoundedCornerShape(8.dp))
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        icon()
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(value, fontWeight = FontWeight.Medium, color = if (enabled) Color.Black else Color.Gray)
-    }
-}
 
-@Composable
-fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null) {
-    // Basic placeholder
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFFEFEFEF)),
-        contentAlignment = Alignment.Center
-    ) {
-        Text("Map View Placeholder", color = Color.Gray)
-        // Add map pins/icons for visual alignment (similar to previous version)
-    }
-}
 
 
 @Composable
@@ -96,7 +68,6 @@ fun DriverBookingDetailsScreen(
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
-        // Reduced polling interval as the screen is only for a quick decision
         while (true) {
             driverViewModel.fetchBooking(bookingId?.ifEmpty { "booking_001" } ?: "booking_001")
             delay(5_000)
@@ -204,12 +175,10 @@ fun DriverBookingDetailsScreen(
                 ) {
                     Button(
                         onClick = {
-                            val uri = Uri.parse(
-                                "https://www.google.com/maps/dir/?api=1" +
-                                        "&origin=$fromLat,$fromLng" +
-                                        "&destination=$toLat,$toLng" +
-                                        "&travelmode=driving"
-                            )
+                            val uri = ("https://www.google.com/maps/dir/?api=1" +
+                                    "&origin=$fromLat,$fromLng" +
+                                    "&destination=$toLat,$toLng" +
+                                    "&travelmode=driving").toUri()
                             val intent = Intent(Intent.ACTION_VIEW, uri)
                             context.startActivity(intent)
                         },

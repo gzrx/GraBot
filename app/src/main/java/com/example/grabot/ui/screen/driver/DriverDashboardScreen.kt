@@ -18,11 +18,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -91,11 +94,6 @@ fun DriverDashboardScreen(
     ) {
 
         TopDashboardBar(onLogout = { authViewModel.logout() })
-
-
-
-
-
 
         Column( // search filters section
             modifier = Modifier.padding(vertical = 20.dp),
@@ -231,20 +229,12 @@ fun DriverDashboardScreen(
             HorizontalDivider()
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
 
-
-        Text(
-            text = "Rides listings here",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
 
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().weight(1f),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
                 containerColor = Color.Transparent // card fully transparent
@@ -267,12 +257,52 @@ fun DriverDashboardScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
 
+                driverViewModel.state.bookings.ifEmpty {
+                    Text("No rides available")
+                }
 
 
-                Spacer(modifier = Modifier.height(8.dp))
 
+            }
+        }
 
+        Row(
+            modifier = Modifier
+                .fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Button(
+                onClick = {},
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Black
+                ),
+            ) {
+                Text("Monthly Income", fontSize = 12.sp)
+            }
 
+            Button(
+                onClick = {},
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Black
+                ),
+            ) {
+                Text("Accepted Ride", fontSize = 12.sp)
+            }
+
+            Button(
+                onClick = {
+                    navController.navigate("driver_profile")
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.White
+                ),
+                border = BorderStroke(1.dp, Color.Black),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = "Logout",
+                    tint = Color.Black
+                )
             }
         }
     }

@@ -29,6 +29,7 @@ import com.example.grabot.ui.screen.passenger.PassengerCreateBookingScreen
 import com.example.grabot.ui.screen.passenger.PassengerPager
 import com.example.grabot.ui.screen.passenger.PassengerViewModel
 import com.example.grabot.ui.screen.driver.DriverBookingDetailsScreen
+import com.example.grabot.ui.screen.driver.DriverProfileScreen
 import org.osmdroid.config.Configuration
 
 @Composable
@@ -205,6 +206,15 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     bookingId = id ?: "booking_001"
                 )
             }
+            composable("driver_profile") {
+                DriverProfileScreen(
+                    navController = navController,
+                    modifier = modifier,
+                    authViewModel = authViewModel,
+                    driverViewModel = driverViewModel
+                )
+            }
+
         }
     }
 }
