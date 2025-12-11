@@ -3,6 +3,7 @@ package com.example.grabot.api
 import com.example.grabot.model.Booking
 import com.example.grabot.model.BookingCalculate
 import com.example.grabot.model.BookingRequest
+import com.example.grabot.model.Driver
 import com.example.grabot.model.Location
 import com.example.grabot.model.LocationSearch
 import com.example.grabot.ui.screen.auth.ApiBookingResponse
@@ -16,6 +17,7 @@ import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -104,5 +106,16 @@ interface GraBotApi {
         @Path("userId") userId: String,
         @Body body: Map<String, String>
     ): Response<ApiUserResponse>
+
+    @GET("drivers/{driverId}/car")
+    suspend fun getDriverCarDetails(
+        @Path("driverId") driverId: String
+    ): Response<Driver> // <--- Use existing Driver model
+
+    @PUT("drivers/{driverId}/car")
+    suspend fun updateDriverCarDetails(
+        @Path("driverId") driverId: String,
+        @Body body: Map<String, String> // We still send key-value pairs
+    ): Response<Driver> // Use existing Driver model
 
 }

@@ -11,11 +11,19 @@ import androidx.lifecycle.viewModelScope
 import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.model.Booking
+import com.example.grabot.model.Driver
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
 import kotlin.String
 
+sealed class CarUpdateState {
+    data object Idle : CarUpdateState()
+    data object Loading : CarUpdateState()
+
+    data class Success(val driver: Driver) : CarUpdateState()
+    data class Error(val message: String) : CarUpdateState()
+}
 data class BookingListState(
     val bookings: List<Booking> = emptyList(),
     val isLoading: Boolean = false
@@ -36,6 +44,41 @@ class DriverViewModel : ViewModel() {
     var state by mutableStateOf(BookingListState())
         private set
 
+    val carUpdateState = MutableLiveData<CarUpdateState>(CarUpdateState.Idle)
+
+    fun updateCarDetails(driverId: String, brand: String, plate: String, color: String) {
+        carUpdateState.value = CarUpdateState.Loading
+
+        viewModelScope.launch {
+            try {
+                // IMPORTANT: Use keys that match your API's expected update body,
+                // and the plate number field from your Driver model (`platNumber`).
+                val updateBody = mapOf(
+                    "carBrand" to brand,
+                    "platNumber" to plate, // Use platNumber for consistency
+                    "carColor" to color
+                )
+
+                val response = grabotApi.updateDriverCarDetails(driverId, updateBody)
+
+                if (response.isSuccessful) {
+                    response.body()?.let { updatedDriver ->
+                        carUpdateState.value = CarUpdateState.Success(updatedDriver)
+                        // NOTE: If you need to update the UI immediately, you'd
+                        // manually refresh the User object in AuthViewModel here.
+                    }
+                } else {
+                    if (response.code() == 401 || response.code() == 403) {
+                        GlobalVM.authViewModel.logout()
+                    }
+                    carUpdateState.value = CarUpdateState.Error("Failed to update car: ${response.code()}")
+                }
+
+            } catch (e: Exception) {
+                carUpdateState.value = CarUpdateState.Error(e.message ?: "Network error during update")
+            }
+        }
+    }
     fun fetchAvailableBookings(
         minPrice: Int? = null,
         maxPrice: Int? = null,
