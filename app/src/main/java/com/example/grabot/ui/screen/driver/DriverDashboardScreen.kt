@@ -111,11 +111,11 @@ fun DriverDashboardScreen(
                 )
                 Spacer(modifier = Modifier.weight(.5f))
                 NumberInput(
-                    initialValue = priceRange.first,
+                    value = priceRange.first,
                     intRange = PRICE_CONSTRAINTS_RM,
                     visualTransformation = PrefixTransformation("RM "),
                     onValueChange = {
-                        priceRange = it..priceRange.last
+                        priceRange = if (it > priceRange.last)  it..it  else  it..priceRange.last
                         driverViewModel.fetchAvailableBookings(
                             minPrice = priceRange.first,
                             maxPrice = priceRange.last,
@@ -132,11 +132,11 @@ fun DriverDashboardScreen(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 NumberInput(
-                    initialValue = priceRange.last,
+                    value = priceRange.last,
                     intRange = PRICE_CONSTRAINTS_RM,
                     visualTransformation = PrefixTransformation("RM "),
                     onValueChange = {
-                        priceRange = priceRange.first..it
+                        priceRange = if (it < priceRange.first) it..it else priceRange.first..it
                         driverViewModel.fetchAvailableBookings(
                             minPrice = priceRange.first,
                             maxPrice = priceRange.last,
@@ -161,11 +161,11 @@ fun DriverDashboardScreen(
                 )
                 Spacer(modifier = Modifier.weight(.5f))
                 NumberInput(
-                    initialValue = distanceRange.first,
+                    value = distanceRange.first,
                     intRange = DISTANCE_CONSTRAINTS_KM,
                     visualTransformation = SuffixTransformation(" KM"),
                     onValueChange = {
-                        distanceRange = it..distanceRange.last
+                        distanceRange = if (it > distanceRange.last) it..it else it..distanceRange.last
                         driverViewModel.fetchAvailableBookings(
                             minPrice = priceRange.first,
                             maxPrice = priceRange.last,
@@ -182,11 +182,11 @@ fun DriverDashboardScreen(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 NumberInput(
-                    initialValue = distanceRange.last,
+                    value = distanceRange.last,
                     intRange = DISTANCE_CONSTRAINTS_KM,
                     visualTransformation = SuffixTransformation(" KM"),
                     onValueChange = {
-                        distanceRange = distanceRange.first..it
+                        distanceRange = if (it < distanceRange.first) it..it else distanceRange.first..it
                         driverViewModel.fetchAvailableBookings(
                             minPrice = priceRange.first,
                             maxPrice = priceRange.last,

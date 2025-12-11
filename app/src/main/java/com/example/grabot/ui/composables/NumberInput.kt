@@ -10,12 +10,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -29,13 +31,18 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun NumberInput(
-    initialValue: Int,
+    value: Int,
     intRange: IntRange,
     visualTransformation: VisualTransformation,
     onValueChange: (Int) -> Unit,
 ) {
-    var number by remember { mutableStateOf(initialValue.coerceIn(intRange)) }
-    var textValue by remember { mutableStateOf(number.toString()) }
+    var textValue by remember { mutableStateOf(value.toString()) }
+    LaunchedEffect(value) {
+        val parsed = textValue.toIntOrNull()
+        if (parsed != value) {
+            textValue = value.toString()
+        }
+    }
     Column (
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -59,25 +66,21 @@ fun NumberInput(
 
                 val newNumber = cleanValue.toIntOrNull()
 
-                when {
-                    newNumber == null && cleanValue.isEmpty() -> {
-                        number = intRange.first
-                        textValue = intRange.first.toString()
-                        onValueChange(intRange.first)
+                if (newNumber != null) {
+                    if (newNumber in intRange) {
+                        onValueChange(newNumber)
+                    } else if (newNumber > intRange.last) {
+                        onValueChange(intRange.last)
+                        textValue = intRange.last.toString()
                     }
-                    newNumber != null -> {
-                        if (newNumber in intRange) {
-                            number = newNumber
-                            onValueChange(newNumber)
-                        } else if (newNumber > intRange.last) {
-                            number = intRange.last
-                            textValue = intRange.last.toString()
-                            onValueChange(intRange.last)
-                        } else if (newNumber < intRange.first) {
-                            number = intRange.first
-                            textValue = intRange.first.toString()
-                            onValueChange(intRange.first)
-                        }
+                }
+            },
+            modifier = Modifier.onFocusChanged { focusState ->
+                if (!focusState.isFocused) {
+                    val currentNumber = textValue.toIntOrNull()
+                    if (currentNumber == null || currentNumber < intRange.first) {
+                        onValueChange(intRange.first)
+                        textValue = intRange.first.toString()
                     }
                 }
             },
