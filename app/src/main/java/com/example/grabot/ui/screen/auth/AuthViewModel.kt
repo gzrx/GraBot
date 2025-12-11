@@ -3,9 +3,11 @@ package com.example.grabot.ui.screen.auth
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import androidx.core.content.edit
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
@@ -16,6 +18,7 @@ import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
 import kotlin.text.ifEmpty
 
+
 sealed class UpdateUserState {
     data object Idle : UpdateUserState()
     data object Loading : UpdateUserState()
@@ -23,12 +26,27 @@ sealed class UpdateUserState {
     data class Error(val message: String) : UpdateUserState()
 }
 
-class AuthViewModel : ViewModel() {
+class AuthViewModel(private val repo: UserRepository) : ViewModel() {
 
     private val grabotApi = RetrofitInstance.grabotApi
 
     private val _authState = MutableLiveData<AuthState>()
     val authState: LiveData<AuthState> = _authState
+
+
+    init {
+        Log.i("AuthState", "init")
+        viewModelScope.launch {
+
+            val savedUser = repo.getUser()
+            Log.i("AuthState", "login as ${savedUser?.username ?: "null"}")
+            if (savedUser != null) {
+                _authState.value = AuthState.Success(savedUser)
+            } else {
+                _authState.value = AuthState.Idle
+            }
+        }
+    }
 
     fun setAuthState(state: AuthState) {
         _authState.value = state
@@ -57,9 +75,11 @@ class AuthViewModel : ViewModel() {
                 val response = grabotApi.login(loginBody)
                 if (response.isSuccessful) {
                     response.body()?.let {
+                        repo.saveUser(it.user)
                         _authState.value = AuthState.Success(it.user)
                     }
                 } else {
+                    repo.clearUser()
                     _authState.value = AuthState.Error(
                         if (response.code() == 401 || response.code() == 403) "Unauthorized" else "Unknown error"
                     )
@@ -76,6 +96,7 @@ class AuthViewModel : ViewModel() {
 
     fun logout() {
         Log.i("MyActivity", "logout")
+        repo.clearUser()
         _authState.value = AuthState.Idle
     }
 
@@ -131,6 +152,7 @@ class AuthViewModel : ViewModel() {
 
 
                 val response = grabotApi.updateUser(
+
                     (authState.value as AuthState.Success).user.username,
                     loginBody
                 )
@@ -191,4 +213,47 @@ class AuthViewModel : ViewModel() {
         return null
     }
 
+}
+
+class UserRepository(context: Context) {
+
+    val preferences = context.getSharedPreferences("user", Context.MODE_PRIVATE)
+    private val gson = Gson()
+
+    fun saveUser(user: User) {
+        val json = gson.toJson(user)
+        preferences.edit {
+            Log.i("AuthState", "login as ${user.username}")
+            putString("user", json)
+        }
+    }
+
+    fun getUser(): User? {
+        val json = preferences.getString("user", null) ?: return null
+        Log.i("AuthState", "login as ${json}")
+        return try {
+            gson.fromJson(json, User::class.java)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun clearUser() {
+        Log.i("AuthState", "logout v2")
+        preferences.edit { remove("user") }
+    }
+
+}
+
+class AuthViewModelFactory(
+    private val repo: UserRepository
+) : ViewModelProvider.Factory {
+
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(AuthViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return AuthViewModel(repo) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
+    }
 }

@@ -17,8 +17,10 @@ import androidx.navigation.navArgument
 import com.example.grabot.GlobalVM
 import com.example.grabot.ui.screen.auth.AuthState
 import com.example.grabot.ui.screen.auth.AuthViewModel
+import com.example.grabot.ui.screen.auth.AuthViewModelFactory
 import com.example.grabot.ui.screen.auth.LoginScreen
 import com.example.grabot.ui.screen.auth.SignUpScreen
+import com.example.grabot.ui.screen.auth.UserRepository
 import com.example.grabot.ui.screen.driver.DriverDashboardScreen
 import com.example.grabot.ui.screen.driver.DriverViewModel
 import com.example.grabot.ui.screen.passenger.PassengerBookingDetailsScreen
@@ -27,7 +29,6 @@ import com.example.grabot.ui.screen.passenger.PassengerCreateBookingScreen
 import com.example.grabot.ui.screen.passenger.PassengerPager
 import com.example.grabot.ui.screen.passenger.PassengerViewModel
 import com.example.grabot.ui.screen.driver.DriverBookingDetailsScreen
-
 import org.osmdroid.config.Configuration
 
 @Composable
@@ -42,7 +43,12 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
 
 
-    GlobalVM.authViewModel = viewModel()
+    val authVM: AuthViewModel = viewModel(
+        factory = AuthViewModelFactory(UserRepository(context))
+    )
+
+    GlobalVM.authViewModel = authVM
+
 
     val authViewModel: AuthViewModel = GlobalVM.authViewModel
 
@@ -202,4 +208,6 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
     }
 }
+
+
 
