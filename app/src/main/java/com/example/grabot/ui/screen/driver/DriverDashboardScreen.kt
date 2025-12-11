@@ -40,11 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -52,9 +48,12 @@ import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
 import com.example.grabot.model.Booking
 import com.example.grabot.ui.composables.NumberInput
+import com.example.grabot.ui.composables.PrefixTransformation
 import com.example.grabot.ui.composables.SingleChoiceSegmentedButtons
+import com.example.grabot.ui.composables.SuffixTransformation
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.ui.screen.passenger.TopDashboardBar
+import com.example.grabot.utils.getElapsedTime
 import kotlinx.coroutines.delay
 
 val PRICE_CONSTRAINTS_RM = 1..100
@@ -308,42 +307,6 @@ fun DriverDashboardScreen(
     }
 }
 
-class PrefixTransformation(private val prefix: String) : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText {
-        val out = prefix + text.text
-
-        val offsetMapping = object : OffsetMapping {
-            override fun originalToTransformed(offset: Int): Int = offset + prefix.length
-            override fun transformedToOriginal(offset: Int): Int {
-                if (offset < prefix.length) return 0
-                return offset - prefix.length
-            }
-        }
-
-        return TransformedText(AnnotatedString(out), offsetMapping)
-    }
-}
-
-class SuffixTransformation(private val suffix: String) : VisualTransformation {
-    override fun filter(text: AnnotatedString): TransformedText {
-        val result = text + AnnotatedString(suffix)
-        val textLength = text.length
-
-        val offsetMapping = object : OffsetMapping {
-            override fun originalToTransformed(offset: Int): Int {
-                return offset
-            }
-
-            override fun transformedToOriginal(offset: Int): Int {
-                if (offset > textLength) return textLength
-                return offset
-            }
-        }
-
-        return TransformedText(result, offsetMapping)
-    }
-}
-
 @Composable
 fun DriverBookingRow(
     booking: Booking,
@@ -380,7 +343,7 @@ fun DriverBookingRow(
             ) {
                 Text(booking.passenger!!.username, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.size(8.dp))
-                Text("Just now", fontSize = 10.sp)
+                Text(getElapsedTime(booking.timestamp), fontSize = 10.sp)
             }
 
             Column {
