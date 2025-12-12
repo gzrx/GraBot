@@ -1,6 +1,7 @@
 package com.example.grabot.ui.screen.auth
 
 import com.example.grabot.model.Booking
+import com.example.grabot.model.Driver
 import com.example.grabot.model.User
 
 data class UserInfo(
@@ -23,6 +24,11 @@ data class DriverInfo(
 data class ApiUserResponse(
     val message: String,
     val user: User
+)
+
+data class ApiDriverResponse(
+    val message: String,
+    val driver: Driver
 )
 
 data class ApiBookingResponse(

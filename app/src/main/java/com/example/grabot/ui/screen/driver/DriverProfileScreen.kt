@@ -194,18 +194,19 @@ fun DriverProfileScreen(
                     isNumberPlateEditable = false
                     isCarColorEditable = false
 
+                    driverViewModel.updateDriverDetails(
+                        driverId = user.username,
+                        model = carModel,
+                        plate = numberPlate,
+                        color = carColor
+                    )
                     authViewModel.updateUser(
                         email,
                         phone,
                         profileImageUri,
                         context
                     )
-                    driverViewModel.updateCarDetails(
-                        driverId = user.username,
-                        model = carModel,
-                        plate = numberPlate,
-                        color = carColor
-                    )
+
                 }
                 isEditing = !isEditing
             },

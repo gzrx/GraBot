@@ -9,6 +9,7 @@ import com.example.grabot.model.LocationSearch
 import com.example.grabot.ui.screen.auth.ApiBookingResponse
 import com.example.grabot.ui.screen.auth.ApiUserResponse
 import com.example.grabot.ui.imageUpload.UploadResponse
+import com.example.grabot.ui.screen.auth.ApiDriverResponse
 import com.example.grabot.ui.screen.auth.LoginResponse
 import okhttp3.MultipartBody
 import retrofit2.Response
@@ -17,7 +18,6 @@ import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
-import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -108,10 +108,10 @@ interface GraBotApi {
     ): Response<ApiUserResponse>
 
 
-    @PATCH("drivers/{driverId}/car")
-    suspend fun updateDriverCarDetails(
+    @PATCH("drivers/{driverId}")
+    suspend fun updateDriverDetails(
         @Path("driverId") driverId: String,
         @Body body: Map<String, String>
-    ): Response<Driver>
+    ): Response<ApiDriverResponse>
 
 }

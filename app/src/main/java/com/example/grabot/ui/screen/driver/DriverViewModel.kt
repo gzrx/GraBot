@@ -12,17 +12,19 @@ import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.model.Booking
 import com.example.grabot.model.Driver
+import com.example.grabot.ui.screen.auth.AuthState
+import com.example.grabot.ui.screen.auth.UpdateUserState
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
 import kotlin.String
 
-sealed class CarUpdateState {
-    data object Idle : CarUpdateState()
-    data object Loading : CarUpdateState()
+sealed class DriverUpdateState {
+    data object Idle : DriverUpdateState()
+    data object Loading : DriverUpdateState()
 
-    data class Success(val driver: Driver) : CarUpdateState()
-    data class Error(val message: String) : CarUpdateState()
+    data class Success(val driver: Driver) : DriverUpdateState()
+    data class Error(val message: String) : DriverUpdateState()
 }
 data class BookingListState(
     val bookings: List<Booking> = emptyList(),
@@ -44,36 +46,35 @@ class DriverViewModel : ViewModel() {
     var state by mutableStateOf(BookingListState())
         private set
 
-    val carUpdateState = MutableLiveData<CarUpdateState>(CarUpdateState.Idle)
+    val driverUpdateState = MutableLiveData<DriverUpdateState>(DriverUpdateState.Idle)
 
-    fun updateCarDetails(driverId: String, model: String, plate: String, color: String) {
-        carUpdateState.value = CarUpdateState.Loading
+    fun updateDriverDetails(driverId: String, model: String, plate: String, color: String) {
+        driverUpdateState.value = DriverUpdateState.Loading
 
         viewModelScope.launch {
             try {
                 val updateBody = mapOf(
-                    "carModel" to model,
+                    "model" to model,
                     "platNumber" to plate,
                     "carColor" to color
                 )
 
-                val response = grabotApi.updateDriverCarDetails(driverId, updateBody)
+                val response = grabotApi.updateDriverDetails(driverId, updateBody)
 
                 if (response.isSuccessful) {
-                    response.body()?.let { updatedDriver ->
-                        carUpdateState.value = CarUpdateState.Success(updatedDriver)
-                        // NOTE: If you need to update the UI immediately, you'd
-                        // manually refresh the User object in AuthViewModel here.
+                    response.body()?.let { res ->
+                        driverUpdateState.value = DriverUpdateState.Success(res.driver)
+
                     }
                 } else {
                     if (response.code() == 401 || response.code() == 403) {
                         GlobalVM.authViewModel.logout()
                     }
-                    carUpdateState.value = CarUpdateState.Error("Failed to update car: ${response.code()}")
+                    driverUpdateState.value = DriverUpdateState.Error("Failed to update driver: ${response.code()}")
                 }
 
             } catch (e: Exception) {
-                carUpdateState.value = CarUpdateState.Error(e.message ?: "Network error during update")
+                driverUpdateState.value = DriverUpdateState.Error(e.message ?: "Network error during update")
             }
         }
     }
