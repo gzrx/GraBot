@@ -7,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -37,7 +36,6 @@ fun parseBookingDate(timestamp: String): LocalDate {
 }
 
 val dummyBookings = listOf(
-    // Some dummy bookings
     Booking(
         bookId = "B001",
         passengerUsername = "user1",
@@ -118,7 +116,6 @@ fun DriverIncomeScreen(navController: NavHostController) {
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        // Monthly Income Title
         Text(
             text = "Monthly Income",
             fontSize = 20.sp,
@@ -129,7 +126,6 @@ fun DriverIncomeScreen(navController: NavHostController) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Monthly cards
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(months) { month ->
                 Card(
@@ -179,7 +175,6 @@ fun DriverIncomeScreen(navController: NavHostController) {
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Daily income title
         Text(
             "Daily income (${months[selectedMonth - 1].name})",
             style = MaterialTheme.typography.titleMedium
@@ -187,10 +182,8 @@ fun DriverIncomeScreen(navController: NavHostController) {
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Daily income bar chart
         DailyIncomeBarChart(dailyIncomeList)
 
-        // ===== Step 2: Monthly summary at the bottom =====
         val (famousDestination, totalKm) = getMonthlyStats(dummyBookings, selectedMonth)
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -245,7 +238,6 @@ fun DailyIncomeBarChart(dailyIncome: List<DailyIncome>) {
             .height(360.dp)
             .padding(vertical = 8.dp)
     ) {
-        // Grid background
         Canvas(modifier = Modifier.matchParentSize()) {
             val rowCount = 5
             val columnCount = dailyIncome.size
@@ -253,7 +245,6 @@ fun DailyIncomeBarChart(dailyIncome: List<DailyIncome>) {
             val rowHeight = size.height / rowCount
             val columnWidth = size.width / columnCount
 
-            // Draw horizontal lines
             for (i in 1 until rowCount) {
                 drawLine(
                     color = Color.Gray.copy(alpha = 0.35f),
@@ -263,7 +254,6 @@ fun DailyIncomeBarChart(dailyIncome: List<DailyIncome>) {
                 )
             }
 
-            // Draw vertical lines
             for (i in 1 until columnCount) {
                 drawLine(
                     color = Color.Gray.copy(alpha = 0.35f),
@@ -274,7 +264,6 @@ fun DailyIncomeBarChart(dailyIncome: List<DailyIncome>) {
             }
         }
 
-        // Actual bars
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxSize()
@@ -285,14 +274,12 @@ fun DailyIncomeBarChart(dailyIncome: List<DailyIncome>) {
                     verticalArrangement = Arrangement.Bottom,
                     modifier = Modifier.fillMaxHeight()
                 ) {
-                    // Income label
                     Text(
                         text = "RM ${String.format("%.0f", income.total)}",
                         fontSize = 10.sp,
                         modifier = Modifier.padding(bottom = 4.dp)
                     )
 
-                    // Bar container
                     Box(
                         modifier = Modifier
                             .height(280.dp)
@@ -312,7 +299,6 @@ fun DailyIncomeBarChart(dailyIncome: List<DailyIncome>) {
 
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    // Day label
                     Text(
                         text = income.day.toString(),
                         fontSize = 12.sp,
