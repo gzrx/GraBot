@@ -73,6 +73,10 @@ interface GraBotApi {
         @Query("maxPassengerCount") maxPassengerCount: Int?
     ): Response<List<Booking>>
 
+    @GET("bookings/accepted")
+    suspend fun getAcceptedBooking(
+    ): Response<List<Booking>>
+
     @PATCH("bookings/{bookingId}/cancel")
     suspend fun canceledBooking(
         @Path("bookingId") bookingId: String

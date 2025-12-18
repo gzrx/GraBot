@@ -29,6 +29,11 @@ data class BookingListState(
     val isLoading: Boolean = false
 )
 
+data class AcceptedBookingListState(
+    val bookings: List<Booking> = emptyList(),
+    val isLoading: Boolean = false
+)
+
 sealed class BookingState {
     data object Idle : BookingState()
     data object Loading : BookingState()
@@ -41,9 +46,11 @@ class DriverViewModel : ViewModel() {
 
     private val grabotApi = RetrofitInstance.grabotApi
 
-    var state by mutableStateOf(BookingListState())
+    var bookingListState by mutableStateOf(BookingListState())
         private set
 
+    var acceptedBookingListState by mutableStateOf(AcceptedBookingListState())
+        private set
     val driverUpdateState = MutableLiveData<DriverUpdateState>(DriverUpdateState.Idle)
 
     fun updateDriverDetails(driverId: String, model: String, plate: String, color: String) {
@@ -88,7 +95,7 @@ class DriverViewModel : ViewModel() {
             try {
 
 
-                state = state.copy(isLoading = true)
+                bookingListState = bookingListState.copy(isLoading = true)
 
                 val response = grabotApi.getAvailableBooking(
                     maxFare = maxPrice,
@@ -100,7 +107,32 @@ class DriverViewModel : ViewModel() {
 
                 if (response.isSuccessful) {
                     val bookings = response.body()
-                    state = state.copy(bookings = bookings ?: emptyList(), isLoading = false)
+                    bookingListState = bookingListState.copy(bookings = bookings ?: emptyList(), isLoading = false)
+                } else {
+                    if(response.code() == 401 || response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
+                    Log.e("DriverViewModel", "Error fetching bookings: ${response.message()}")
+                }
+            } catch (e: Exception) {
+                Log.e("DriverViewModel", "Error fetching bookings: ${e.message}")
+            }
+        }
+    }
+
+    fun fetchAcceptedBookings() {
+        viewModelScope.launch {
+
+            try {
+
+
+                acceptedBookingListState = acceptedBookingListState.copy(isLoading = true)
+
+                val response = grabotApi.getAcceptedBooking()
+
+                if (response.isSuccessful) {
+                    val bookings = response.body()
+                    acceptedBookingListState = acceptedBookingListState.copy(bookings = bookings ?: emptyList(), isLoading = false)
                 } else {
                     if(response.code() == 401 || response.code() == 403){
                         GlobalVM.authViewModel.logout()

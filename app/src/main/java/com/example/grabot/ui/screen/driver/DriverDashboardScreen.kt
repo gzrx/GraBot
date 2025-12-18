@@ -246,7 +246,7 @@ fun DriverDashboardScreen(
                     .verticalScroll(rememberScrollState())
             ) {
 
-                driverViewModel.state.bookings.forEach { booking ->
+                driverViewModel.bookingListState.bookings.forEach { booking ->
                     DriverBookingRow(
                         booking,
                         onClick = {
@@ -256,7 +256,7 @@ fun DriverDashboardScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
 
-                driverViewModel.state.bookings.ifEmpty {
+                driverViewModel.bookingListState.bookings.ifEmpty {
                     Text("No rides available")
                 }
 
