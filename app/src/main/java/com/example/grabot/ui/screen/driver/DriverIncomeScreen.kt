@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
@@ -21,19 +22,23 @@ import com.example.grabot.model.Booking
 import java.time.LocalDate
 import java.time.YearMonth
 
+
 data class DailyIncome(
     val day: Int,
     val total: Double
 )
+
 data class MonthIncome(
     val name: String,
     val income: Double,
     val changePercentage: Int
 )
 
+
 fun parseBookingDate(timestamp: String): LocalDate {
     return LocalDate.parse(timestamp.substring(0, 10))
 }
+
 
 val dummyBookings = listOf(
     Booking(
@@ -85,6 +90,47 @@ val dummyBookings = listOf(
         fromLocation = null
     )
 )
+
+
+fun calculateDailyIncome(
+    bookings: List<Booking>,
+    month: Int,
+    year: Int
+): List<DailyIncome> {
+
+    val completedBookings = bookings.filter {
+        val date = parseBookingDate(it.timestamp)
+        date.monthValue == month &&
+                date.year == year &&
+                it.status == "COMPLETED"
+    }
+
+    val daysInMonth = YearMonth.of(year, month).lengthOfMonth()
+
+    return (1..daysInMonth).map { day ->
+        val total = completedBookings
+            .filter { parseBookingDate(it.timestamp).dayOfMonth == day }
+            .sumOf { it.fare.toDouble() }
+
+        DailyIncome(day, total)
+    }
+}
+
+fun getMonthlyStats(bookings: List<Booking>, month: Int): Pair<String, Float> {
+    val monthBookings = bookings.filter {
+        parseBookingDate(it.timestamp).monthValue == month && it.status == "COMPLETED"
+    }
+
+    val totalKm = monthBookings.sumOf { it.distance.toDouble() }.toFloat()
+
+    val mostFreqDest = monthBookings.groupingBy { it.toLocationId }
+        .eachCount()
+        .maxByOrNull { it.value }?.key ?: "N/A"
+
+    return mostFreqDest to totalKm
+}
+
+
 @Composable
 fun DriverIncomeScreen(navController: NavHostController) {
     var selectedMonth by remember { mutableStateOf(1) }
@@ -106,16 +152,18 @@ fun DriverIncomeScreen(navController: NavHostController) {
     )
 
 
-    val daysInMonth = YearMonth.of(year, selectedMonth).lengthOfMonth()
-    val dailyIncomeList = (1..daysInMonth).map { day ->
-        DailyIncome(day, (day * 10..day * 15).random().toDouble())
-    }
+    val dailyIncomeList = calculateDailyIncome(
+        bookings = dummyBookings,
+        month = selectedMonth,
+        year = year
+    )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
+
         Text(
             text = "Monthly Income",
             fontSize = 20.sp,
@@ -133,11 +181,7 @@ fun DriverIncomeScreen(navController: NavHostController) {
                         .width(220.dp)
                         .height(120.dp)
                         .clickable { selectedMonth = months.indexOf(month) + 1 }
-                        .border(
-                            width = 1.dp,
-                            color = Color.Gray.copy(alpha = 0.3f),
-                            shape = RoundedCornerShape(12.dp)
-                        ),
+                        .border(1.dp, Color.Gray.copy(alpha = 0.3f), RoundedCornerShape(12.dp)),
                     shape = RoundedCornerShape(12.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = if (selectedMonth == months.indexOf(month) + 1)
@@ -150,23 +194,11 @@ fun DriverIncomeScreen(navController: NavHostController) {
                             .padding(12.dp),
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            month.name,
-                            fontSize = 14.sp,
-                            color = if (selectedMonth == months.indexOf(month) + 1)
-                                Color.White else Color.Black
-                        )
-                        Text(
-                            "RM ${month.income.toInt()}",
-                            fontSize = 20.sp,
-                            color = if (selectedMonth == months.indexOf(month) + 1)
-                                Color.White else Color.Black
-                        )
+                        Text(month.name, fontSize = 14.sp)
+                        Text("RM ${month.income.toInt()}", fontSize = 20.sp)
                         Text(
                             "${if (month.changePercentage >= 0) "+" else ""}${month.changePercentage}%",
-                            fontSize = 12.sp,
-                            color = if (selectedMonth == months.indexOf(month) + 1)
-                                Color.White else Color.Black
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -189,41 +221,14 @@ fun DriverIncomeScreen(navController: NavHostController) {
         Spacer(modifier = Modifier.height(24.dp))
 
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = "Monthly Summary",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "Famous Destination: $famousDestination",
-                fontSize = 14.sp
-            )
-            Text(
-                text = "Total KM: ${String.format("%.1f", totalKm)} km",
-                fontSize = 14.sp
-            )
+            Text("Monthly Summary", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("Famous Destination: $famousDestination")
+            Text("Total KM: ${String.format("%.1f", totalKm)} km")
         }
     }
-}
-
-
-fun getMonthlyStats(bookings: List<Booking>, month: Int): Pair<String, Float> {
-    val monthBookings = bookings.filter {
-        parseBookingDate(it.timestamp).monthValue == month && it.status == "COMPLETED"
-    }
-
-    val totalKm = monthBookings.sumOf { it.distance.toDouble() }.toFloat()
-
-    val mostFreqDest = monthBookings.groupingBy { it.toLocationId }
-        .eachCount()
-        .maxByOrNull { it.value }?.key ?: "N/A"
-
-    return mostFreqDest to totalKm
 }
 
 
@@ -236,76 +241,54 @@ fun DailyIncomeBarChart(dailyIncome: List<DailyIncome>) {
         modifier = Modifier
             .fillMaxWidth()
             .height(360.dp)
-            .padding(vertical = 8.dp)
     ) {
+
         Canvas(modifier = Modifier.matchParentSize()) {
             val rowCount = 5
-            val columnCount = dailyIncome.size
-
+            val columnWidth = size.width / dailyIncome.size
             val rowHeight = size.height / rowCount
-            val columnWidth = size.width / columnCount
 
             for (i in 1 until rowCount) {
                 drawLine(
-                    color = Color.Gray.copy(alpha = 0.35f),
+                    Color.Gray.copy(alpha = 0.35f),
                     start = androidx.compose.ui.geometry.Offset(0f, rowHeight * i),
                     end = androidx.compose.ui.geometry.Offset(size.width, rowHeight * i),
-                    strokeWidth = 1f
-                )
-            }
-
-            for (i in 1 until columnCount) {
-                drawLine(
-                    color = Color.Gray.copy(alpha = 0.35f),
-                    start = androidx.compose.ui.geometry.Offset(columnWidth * i, 0f),
-                    end = androidx.compose.ui.geometry.Offset(columnWidth * i, size.height),
                     strokeWidth = 1f
                 )
             }
         }
 
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(dailyIncome) { income ->
                 Column(
+                    modifier = Modifier.fillMaxHeight(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Bottom,
-                    modifier = Modifier.fillMaxHeight()
+                    verticalArrangement = Arrangement.Bottom
                 ) {
-                    Text(
-                        text = "RM ${String.format("%.0f", income.total)}",
-                        fontSize = 10.sp,
-                        modifier = Modifier.padding(bottom = 4.dp)
-                    )
-
+                    Text("RM ${income.total.toInt()}", fontSize = 10.sp)
                     Box(
                         modifier = Modifier
                             .height(280.dp)
                             .width(24.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxHeight((income.total.toFloat() / maxIncome.toFloat()))
-                                .fillMaxWidth()
-                                .background(
-                                    Color.Gray,
-                                    RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
-                                )
-                                .align(Alignment.BottomCenter)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = income.day.toString(),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                            .background(
+                                Color.Gray,
+                                RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
+                            )
+                            .fillMaxHeight((income.total / maxIncome).toFloat())
                     )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(income.day.toString(), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
     }
+}
+@Preview(showBackground = true)
+@Composable
+fun DriverIncomeScreenPreview() {
+    val navController = androidx.navigation.compose.rememberNavController()
+    DriverIncomeScreen(navController = navController)
 }
