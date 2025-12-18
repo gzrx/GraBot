@@ -42,7 +42,7 @@ fun LoginScreen(
 ) {
 
     var username by remember { mutableStateOf("Isaac") }
-    var password by remember { mutableStateOf("SecurePassword123!") }
+    var password by remember { mutableStateOf("password123") }
     val authState = authViewModel.authState.observeAsState()
 
 
