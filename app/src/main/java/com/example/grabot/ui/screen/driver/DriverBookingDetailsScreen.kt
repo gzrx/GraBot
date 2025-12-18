@@ -32,9 +32,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 
 
-
-
-
 @Composable
 fun DetailRow(label: String, value: String) {
     Row(
@@ -190,7 +187,8 @@ fun DriverBookingDetailsScreen(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color.Black,
                             contentColor = Color.White
-                        ) ){
+                        )
+                    ) {
                         Text(" Google Maps", fontWeight = FontWeight.SemiBold)
                     }
 
@@ -198,7 +196,7 @@ fun DriverBookingDetailsScreen(
 
                     Button(
                         onClick = {
-                            val wazeUri = Uri.parse("waze://?ll=$toLat,$toLng&navigate=yes")
+                            val wazeUri = "waze://?ll=$toLat,$toLng&navigate=yes".toUri()
                             val intent = Intent(Intent.ACTION_VIEW, wazeUri)
                             context.startActivity(intent)
                         },
@@ -269,13 +267,16 @@ fun DriverBookingDetailsScreen(
                         }
                     }
 
-                    else -> {
+                    "ACCEPTED" -> {
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             OutlinedButton(
                                 onClick = {
+                                    driverViewModel.pickupBooking(booking.bookId)
+                                    driverViewModel.fetchBooking(booking.bookId)
 
                                 },
                                 modifier = Modifier
@@ -292,11 +293,57 @@ fun DriverBookingDetailsScreen(
                             }
 
                         }
+
+                    }
+
+                    "IN_TRANSIT" -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    driverViewModel.dropoffBooking(booking.bookId)
+                                    driverViewModel.fetchBooking(booking.bookId)
+                                },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(50.dp),
+                                border = BorderStroke(2.dp, Color(0xFF3921D2)), // Green Outline
+                                shape = RoundedCornerShape(12.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    containerColor = Color.White,
+                                    contentColor = Color(0xFF2427D2) // Green Text
+                                )
+                            ) {
+                                Text("Drop off", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                            }
+                        }
+
+
+                    }
+
+                    "CANCELED" -> {
+
+                    }
+
+                    "COMPLETED" -> {
+
+
+                    }
+
+                    else -> {
+
+
                     }
                 }
             } ?: run {
                 if (bookingState.value is BookingState.Loading) {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally).padding(16.dp))
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .padding(16.dp)
+                    )
                 }
             }
 

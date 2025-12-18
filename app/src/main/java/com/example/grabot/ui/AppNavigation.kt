@@ -21,6 +21,7 @@ import com.example.grabot.ui.screen.auth.AuthViewModelFactory
 import com.example.grabot.ui.screen.auth.LoginScreen
 import com.example.grabot.ui.screen.auth.SignUpScreen
 import com.example.grabot.ui.screen.auth.UserRepository
+import com.example.grabot.ui.screen.driver.DriverAcceptedBookingView
 import com.example.grabot.ui.screen.driver.DriverDashboardScreen
 import com.example.grabot.ui.screen.driver.DriverViewModel
 import com.example.grabot.ui.screen.passenger.PassengerBookingDetailsScreen
@@ -29,6 +30,7 @@ import com.example.grabot.ui.screen.passenger.PassengerCreateBookingScreen
 import com.example.grabot.ui.screen.passenger.PassengerPager
 import com.example.grabot.ui.screen.passenger.PassengerViewModel
 import com.example.grabot.ui.screen.driver.DriverBookingDetailsScreen
+import com.example.grabot.ui.screen.driver.DriverIncomeScreen
 import com.example.grabot.ui.screen.driver.DriverProfileScreen
 import org.osmdroid.config.Configuration
 
@@ -208,6 +210,24 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             }
             composable("driver_profile") {
                 DriverProfileScreen(
+                    navController = navController,
+                    modifier = modifier,
+                    authViewModel = authViewModel,
+                    driverViewModel = driverViewModel
+                )
+            }
+
+            composable("driver_accepted_booking") {
+                DriverAcceptedBookingView(
+                    navController = navController,
+                    modifier = modifier,
+                    authViewModel = authViewModel,
+                    driverViewModel = driverViewModel
+                )
+            }
+
+            composable("driver_income") {
+                DriverIncomeScreen(
                     navController = navController,
                     modifier = modifier,
                     authViewModel = authViewModel,

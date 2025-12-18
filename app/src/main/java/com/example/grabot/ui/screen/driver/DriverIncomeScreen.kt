@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.grabot.model.Booking
+import com.example.grabot.ui.screen.auth.AuthViewModel
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -132,7 +133,12 @@ fun getMonthlyStats(bookings: List<Booking>, month: Int): Pair<String, Float> {
 
 
 @Composable
-fun DriverIncomeScreen(navController: NavHostController) {
+fun DriverIncomeScreen(
+    navController: NavHostController,
+    modifier: Modifier,
+    authViewModel: AuthViewModel,
+    driverViewModel: DriverViewModel
+) {
     var selectedMonth by remember { mutableStateOf(1) }
     val year = 2025
 
@@ -159,9 +165,9 @@ fun DriverIncomeScreen(navController: NavHostController) {
     )
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
     ) {
 
         Text(
@@ -290,5 +296,5 @@ fun DailyIncomeBarChart(dailyIncome: List<DailyIncome>) {
 @Composable
 fun DriverIncomeScreenPreview() {
     val navController = androidx.navigation.compose.rememberNavController()
-    DriverIncomeScreen(navController = navController)
+//    DriverIncomeScreen(navController = navController)
 }

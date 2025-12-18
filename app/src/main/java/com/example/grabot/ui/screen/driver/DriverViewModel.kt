@@ -12,8 +12,6 @@ import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.model.Booking
 import com.example.grabot.model.Driver
-import com.example.grabot.ui.screen.auth.AuthState
-import com.example.grabot.ui.screen.auth.UpdateUserState
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
@@ -247,6 +245,91 @@ class DriverViewModel : ViewModel() {
         }
     }
 
+    fun pickupBooking(id: String) {
+        viewModelScope.launch {
+
+            try {
+
+
+                bookingState.value = BookingState.Loading
+
+
+                val response = grabotApi.pickupBooking(id)
+
+                if (response.isSuccessful) {
+                    val booking = response.body()!!.booking
+                    bookingState.value = BookingState.Success(booking)
+
+                } else {
+
+                    if(response.code() == 401 || response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
+
+                    val errorMessage = try {
+                        val errorJson = response.errorBody()?.string()
+                        val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                        obj.get("message")?.asString ?: "Unexpected server error"
+                    } catch (_: Exception) {
+                        "Unexpected error: ${response.code()}"
+                    }
+
+                    bookingState.value = BookingState.Error(errorMessage)
+                    Log.e("DriverViewModel", "Error accept booking: ${response.message()}")
+
+
+                }
+            } catch (e: Exception) {
+                bookingState.value = BookingState.Error(
+                    e.message ?: "Network error occurred"
+                )
+
+            }
+        }
+    }
+
+    fun dropoffBooking(id: String) {
+        viewModelScope.launch {
+
+            try {
+
+
+                bookingState.value = BookingState.Loading
+
+
+                val response = grabotApi.dropoffBooking(id)
+
+                if (response.isSuccessful) {
+                    val booking = response.body()!!.booking
+                    bookingState.value = BookingState.Success(booking)
+
+                } else {
+
+                    if(response.code() == 401 || response.code() == 403){
+                        GlobalVM.authViewModel.logout()
+                    }
+
+                    val errorMessage = try {
+                        val errorJson = response.errorBody()?.string()
+                        val obj = Gson().fromJson(errorJson, JsonObject::class.java)
+                        obj.get("message")?.asString ?: "Unexpected server error"
+                    } catch (_: Exception) {
+                        "Unexpected error: ${response.code()}"
+                    }
+
+                    bookingState.value = BookingState.Error(errorMessage)
+                    Log.e("DriverViewModel", "Error accept booking: ${response.message()}")
+
+
+                }
+            } catch (e: Exception) {
+                bookingState.value = BookingState.Error(
+                    e.message ?: "Network error occurred"
+                )
+
+            }
+        }
+    }
 
 }
 

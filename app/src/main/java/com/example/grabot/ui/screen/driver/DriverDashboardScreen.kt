@@ -271,7 +271,9 @@ fun DriverDashboardScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Button(
-                onClick = {},
+                onClick = {
+                    navController.navigate("driver_income")
+                },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Black
                 ),
@@ -280,7 +282,9 @@ fun DriverDashboardScreen(
             }
 
             Button(
-                onClick = {},
+                onClick = {
+                    navController.navigate("driver_accepted_booking")
+                },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Black
                 ),

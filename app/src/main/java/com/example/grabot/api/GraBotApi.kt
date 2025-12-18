@@ -3,7 +3,6 @@ package com.example.grabot.api
 import com.example.grabot.model.Booking
 import com.example.grabot.model.BookingCalculate
 import com.example.grabot.model.BookingRequest
-import com.example.grabot.model.Driver
 import com.example.grabot.model.Location
 import com.example.grabot.model.LocationSearch
 import com.example.grabot.ui.screen.auth.ApiBookingResponse
@@ -86,6 +85,16 @@ interface GraBotApi {
 
     @PATCH("bookings/{bookingId}/accept")
     suspend fun acceptBooking(
+        @Path("bookingId") bookingId: String
+    ): Response<ApiBookingResponse>
+
+    @PATCH("bookings/{bookingId}/pickup")
+    suspend fun pickupBooking(
+        @Path("bookingId") bookingId: String
+    ): Response<ApiBookingResponse>
+
+    @PATCH("bookings/{bookingId}/dropoff")
+    suspend fun dropoffBooking(
         @Path("bookingId") bookingId: String
     ): Response<ApiBookingResponse>
 
