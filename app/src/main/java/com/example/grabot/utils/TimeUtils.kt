@@ -26,9 +26,9 @@ fun getElapsedTime(timestamp: String): String {
     return when {
         minutesDiff < 1 -> "Just now"
         minutesDiff < 2 -> "A minute ago"
-        minutesDiff < 60 -> "${minutesDiff.toInt()} minute(s) ago"
+        minutesDiff < 60 -> "${minutesDiff.toInt()} minutes ago"
         minutesDiff < 120 -> "An hour ago"
-        minutesDiff < 1440 -> "${(minutesDiff / 60).toInt()} hour(s) ago"
+        minutesDiff < 1440 -> "${(minutesDiff / 60).toInt()} hours ago"
         minutesDiff < 2880 -> "A day ago"
         else -> "More than a day ago"
     }
