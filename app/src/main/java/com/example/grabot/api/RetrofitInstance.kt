@@ -13,42 +13,33 @@ import org.json.JSONArray
 import androidx.core.content.edit
 
 object RetrofitInstance {
+
     private const val baseUrl = "https://128.199.120.76/api/"
 
     private lateinit var cookieJar: PersistentCookieJar
+    private lateinit var okHttpClient: OkHttpClient
 
     fun init(context: Context) {
         cookieJar = PersistentCookieJar(context)
+
+        okHttpClient = OkHttpClient.Builder()
+            .cookieJar(cookieJar)
+            .build()
     }
 
-    private fun getInstance() : Retrofit {
-
-        val okHttpClient = OkHttpClient.Builder()
-            .cookieJar(SessionCookieJar())
-            .build()
-
+    private fun getRetrofit(): Retrofit {
         return Retrofit.Builder()
             .baseUrl(baseUrl)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
-
     }
 
-    val grabotApi: GraBotApi = getInstance().create(GraBotApi::class.java)
-
-}
-
-class SessionCookieJar : CookieJar {
-    private val cookieStore = mutableMapOf<String, List<Cookie>>()
-
-    override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
-        cookieStore[url.host] = cookies
+    val grabotApi: GraBotApi by lazy {
+        getRetrofit().create(GraBotApi::class.java)
     }
 
-    override fun loadForRequest(url: HttpUrl): List<Cookie> {
-        return cookieStore[url.host] ?: emptyList()
-    }
+    fun getOkHttpClient(): OkHttpClient = okHttpClient
 }
 
 class PersistentCookieJar(context: Context) : CookieJar {
