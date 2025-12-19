@@ -275,15 +275,16 @@ fun DailyIncomeBarChart(dailyIncome: List<DailyIncome>) {
                     verticalArrangement = Arrangement.Bottom
                 ) {
                     Text("RM ${income.total.toInt()}", fontSize = 10.sp)
+                    val maxBarHeight = 280.dp
+                    val barFraction = (income.total / maxIncome).toFloat().coerceIn(0f, 1f)
                     Box(
                         modifier = Modifier
-                            .height(280.dp)
+                            .height(maxBarHeight * barFraction)
                             .width(24.dp)
                             .background(
                                 Color.Gray,
                                 RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
                             )
-                            .fillMaxHeight((income.total / maxIncome).toFloat())
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(income.day.toString(), fontSize = 12.sp, fontWeight = FontWeight.Bold)
