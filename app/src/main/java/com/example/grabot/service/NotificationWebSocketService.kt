@@ -28,6 +28,11 @@ class NotificationWebSocketService : Service() {
 
     private var webSocket: WebSocket? = null
 
+    companion object {
+        @Volatile
+        var isServiceRunning = false
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -63,9 +68,11 @@ class NotificationWebSocketService : Service() {
 
                 override fun onOpen(webSocket: WebSocket, response: Response) {
                     updateForeground("Connected to server")
+                    Log.d("NotificationWebSocketService", "WebSocket connected")
                 }
 
                 override fun onMessage(webSocket: WebSocket, text: String) {
+                    Log.d("NotificationWebSocketService", "New message received")
                     handleIncomingMessage(text)
                 }
 
@@ -75,11 +82,13 @@ class NotificationWebSocketService : Service() {
                     response: Response?
                 ) {
                     updateForeground("Disconnected, retrying...")
+                    Log.d("NotificationWebSocketService", "WebSocket connection failed")
                     retryConnection()
                 }
 
                 override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
                     updateForeground("Connection closed")
+                    Log.d("NotificationWebSocketService", "WebSocket connection closed")
                     retryConnection()
                 }
             })
@@ -98,6 +107,7 @@ class NotificationWebSocketService : Service() {
     }
 
     private fun retryConnection() {
+        Log.d("NotificationWebSocketService", "Retrying WebSocket connection...")
         serviceScope.launch {
             delay(5_000)
             connectWebSocket()
@@ -158,7 +168,7 @@ class NotificationWebSocketService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-
+        isServiceRunning = false
         webSocket?.close(1000, "Service destroyed")
         serviceScope.cancel()
 

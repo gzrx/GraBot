@@ -50,9 +50,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startMyService() {
-        val intent = Intent(this, NotificationWebSocketService::class.java)
-        Log.d("MainActivity", "Starting service")
-        startForegroundService(intent)
+        if (!NotificationWebSocketService.isServiceRunning) {
+            val intent = Intent(this, NotificationWebSocketService::class.java)
+            Log.d("MainActivity", "Starting service")
+            startForegroundService(intent)
+            NotificationWebSocketService.isServiceRunning = true
+        } else {
+            Log.d("MainActivity", "Service already running")
+        }
     }
 
     private fun askToDisableBatteryOptimization() {
