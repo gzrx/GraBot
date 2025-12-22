@@ -17,7 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
-import com.example.grabot.api.NotificationWebSocketService
+import com.example.grabot.service.NotificationWebSocketService
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.ui.AppNavigation
 import com.example.grabot.ui.screen.auth.AuthViewModel

@@ -34,7 +34,7 @@
             </intent-filter>
         </activity>
         <service
-            android:name=".api.NotificationWebSocketService"
+            android:name=".service.NotificationWebSocketService"
             android:foregroundServiceType="dataSync"
             android:exported="false" />
 

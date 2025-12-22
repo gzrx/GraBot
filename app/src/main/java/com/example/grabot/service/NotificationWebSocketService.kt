@@ -1,25 +1,26 @@
-package com.example.grabot.api
+package com.example.grabot.service
 
-import kotlinx.coroutines.delay
-import okhttp3.Request
-import okhttp3.Response
-import okhttp3.WebSocket
-import okhttp3.WebSocketListener
-import org.json.JSONObject
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.example.grabot.R
-import com.example.grabot.service.BootReceiver
+import com.example.grabot.api.RetrofitInstance
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import org.json.JSONObject
 
 class NotificationWebSocketService : Service() {
 
@@ -165,4 +166,3 @@ class NotificationWebSocketService : Service() {
         sendBroadcast(Intent(this, BootReceiver::class.java))
     }
 }
-
