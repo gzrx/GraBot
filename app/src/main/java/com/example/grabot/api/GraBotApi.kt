@@ -103,6 +103,12 @@ interface GraBotApi {
         @Path("bookingId") bookingId: String
     ): Response<ApiBookingResponse>
 
+    @PATCH("bookings/{bookingId}/live")
+    suspend fun updateLiveLocation(
+        @Path("bookingId") bookingId: String,
+        @Body body: Map<String, Double>
+    ): Response<ApiBookingResponse>
+
     @GET("locations/calculate")
     suspend fun getCalculate(
         @Query("fromLocationId") fromLocationId: String,
