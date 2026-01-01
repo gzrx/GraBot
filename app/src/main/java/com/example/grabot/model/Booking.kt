@@ -20,6 +20,28 @@ data class Booking(
     val fromLocation: Location?
 )
 
+// Represents daily income and average distance
+data class DailyIncome(
+    val date: String,       // "YYYY-MM-DD"
+    val income: Double,     // total fare per day
+    val avgDistance: Double // average traveled distance
+)
+
+// Represents top booking locations (hotspots)
+data class Hotspot(
+    val id: String,
+    val name: String?,
+    val latitude: Double?,
+    val longitude: Double?,
+    val count: Int          // number of bookings
+)
+
+// Main API response
+data class IncomeAnalyticsResponse(
+    val dailyData: List<DailyIncome>,
+    val hotspots: List<Hotspot>
+)
+
 data class Passenger (
     val username: String,
     val user: User?

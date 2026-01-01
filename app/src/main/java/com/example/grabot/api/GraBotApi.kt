@@ -3,6 +3,7 @@ package com.example.grabot.api
 import com.example.grabot.model.Booking
 import com.example.grabot.model.BookingCalculate
 import com.example.grabot.model.BookingRequest
+import com.example.grabot.model.IncomeAnalyticsResponse
 import com.example.grabot.model.Location
 import com.example.grabot.model.LocationSearch
 import com.example.grabot.ui.screen.auth.ApiBookingResponse
@@ -126,5 +127,10 @@ interface GraBotApi {
         @Path("driverId") driverId: String,
         @Body body: Map<String, String>
     ): Response<ApiDriverResponse>
+
+    @GET("drivers/income")
+    suspend fun getIncome(
+
+    ): Response<IncomeAnalyticsResponse>
 
 }

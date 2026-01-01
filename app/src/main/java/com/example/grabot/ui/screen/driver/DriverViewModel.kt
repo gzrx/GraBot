@@ -12,8 +12,12 @@ import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.model.Booking
 import com.example.grabot.model.Driver
+import com.example.grabot.model.Hotspot
+import com.example.grabot.model.DailyIncome
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlin.String
 
@@ -34,6 +38,12 @@ data class AcceptedBookingListState(
     val isLoading: Boolean = false
 )
 
+data class IncomeState(
+    val isLoading: Boolean = false,
+    val dailyData: List<DailyIncome> = emptyList(),
+    val hotspots: List<Hotspot> = emptyList()
+)
+
 sealed class BookingState {
     data object Idle : BookingState()
     data object Loading : BookingState()
@@ -51,6 +61,10 @@ class DriverViewModel : ViewModel() {
 
     var acceptedBookingListState by mutableStateOf(AcceptedBookingListState())
         private set
+
+    private val _incomeState = MutableStateFlow(IncomeState())
+    val incomeState: StateFlow<IncomeState> = _incomeState
+
     val driverUpdateState = MutableLiveData<DriverUpdateState>(DriverUpdateState.Idle)
 
     fun updateDriverDetails(driverId: String, model: String, plate: String, color: String) {
@@ -119,6 +133,45 @@ class DriverViewModel : ViewModel() {
             }
         }
     }
+
+    fun fetchIncome() {
+        viewModelScope.launch {
+            try {
+                // Set loading true
+                _incomeState.value = _incomeState.value.copy(isLoading = true)
+
+                val response = grabotApi.getIncome()
+
+                if (response.isSuccessful) {
+                    val body = response.body()
+                    if (body != null) {
+                        // Update the state with dailyData and hotspots
+                        _incomeState.value = _incomeState.value.copy(
+                            isLoading = false,
+                            dailyData = body.dailyData,
+                            hotspots = body.hotspots
+                        )
+                    } else {
+                        // Handle empty body
+                        _incomeState.value = _incomeState.value.copy(isLoading = false)
+                        Log.e("DriverViewModel", "Empty response body")
+                    }
+                } else {
+                    // Handle unauthorized
+                    if (response.code() == 401 || response.code() == 403) {
+                        GlobalVM.authViewModel.logout()
+                    }
+                    _incomeState.value = _incomeState.value.copy(isLoading = false)
+                    Log.e("DriverViewModel", "Error fetching bookings: ${response.message()}")
+                }
+
+            } catch (e: Exception) {
+                _incomeState.value = _incomeState.value.copy(isLoading = false)
+                Log.e("DriverViewModel", "Error fetching bookings: ${e.message}")
+            }
+        }
+    }
+
 
     fun fetchAcceptedBookings() {
         viewModelScope.launch {
