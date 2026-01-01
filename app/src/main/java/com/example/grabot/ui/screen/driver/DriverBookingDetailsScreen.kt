@@ -106,7 +106,8 @@ fun DriverBookingDetailsScreen(
             stableBooking.value?.let { booking ->
                 OsmMapView(
                     fromLocation = booking.fromLocation,
-                    toLocation = booking.toLocation
+                    toLocation = booking.toLocation,
+                    driverLocation = booking.driverLocation
                 )
             } ?: OsmMapView()
         }

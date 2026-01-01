@@ -3,12 +3,15 @@ package com.example.grabot.ui.composables
 import android.util.Log
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import com.example.grabot.R
 import com.example.grabot.model.Location
+import com.example.grabot.model.RealTimeLocation
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
@@ -24,7 +27,7 @@ val defaultLocation = Location(
 
 )
 @Composable
-fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null) {
+fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null, driverLocation: RealTimeLocation? = null) {
 
     AndroidView(
         modifier = Modifier
@@ -47,9 +50,9 @@ fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null) {
 
             mapView.overlays.removeAll { it is Marker }
 
-            fun addMarker(location: Location, title: String, isPerson: Boolean = false) {
+            fun addMarker(latitude: Double, longitude: Double, title: String, isPerson: Boolean = false, isCar: Boolean = false) {
                 val marker = Marker(mapView).apply {
-                    position = GeoPoint(location.latitude, location.longitude)
+                    position = GeoPoint(latitude, longitude)
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                     this.title = title
                     if (isPerson)
@@ -57,12 +60,20 @@ fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null) {
                             mapView.context,
                             R.drawable.red_person
                         )
+                    if (isCar)
+                        icon = ContextCompat.getDrawable(
+                            mapView.context,
+                            R.drawable.front_car__1_
+                        )
                 }
                 mapView.overlays.add(marker)
             }
 
-            fromLocation?.let { addMarker(it, "From", true) }
-            toLocation?.let { addMarker(it, "To") }
+            fromLocation?.let { addMarker(it.latitude, it.longitude, "From", true) }
+            toLocation?.let { addMarker(it.latitude, it.longitude, "To") }
+            driverLocation?.let { addMarker(it.latitude, it.longitude, "Driver", isCar = true)}
+            Log.d("map", "fromLocation: $fromLocation, toLocation: $toLocation driverLocation: $driverLocation")
+
 
             when {
                 fromLocation != null && toLocation != null -> {

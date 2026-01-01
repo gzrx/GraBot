@@ -39,6 +39,10 @@
             android:foregroundServiceType="dataSync"
             android:exported="false" />
 
+        <service android:name=".service.LocationTrackingService"
+            android:foregroundServiceType="location"
+            android:exported="false" />
+
         <receiver
             android:name=".service.BootReceiver"
             android:enabled="true"

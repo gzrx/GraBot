@@ -101,7 +101,10 @@ class LocationTrackingService : Service() {
     }
 
     private fun broadcastLocation(location: Location) {
-        val locationBody = mapOf("latitude" to location.latitude, "longitude" to location.longitude)
+        val locationBody = mapOf(
+            "latitude" to location.latitude,
+            "longitude" to location.longitude
+        )
         Log.d(TAG, "broadcastLocation: Broadcasting location to ${activeBookingIds.size} booking(s).")
         activeBookingIds.forEach { bookingId ->
             CoroutineScope(Dispatchers.IO).launch {

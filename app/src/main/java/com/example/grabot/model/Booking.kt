@@ -17,7 +17,9 @@ data class Booking(
     val driver: Driver?,
     val passenger: Passenger?,
     val toLocation: Location?,
-    val fromLocation: Location?
+    val fromLocation: Location?,
+    val driverLocation: RealTimeLocation?
+
 )
 
 // Represents daily income and average distance
@@ -80,6 +82,11 @@ data class Location(
     val latitude: Double,
     val longitude: Double
 
+)
+
+data class RealTimeLocation(
+    val latitude: Double,
+    val longitude: Double
 )
 
 data class BookingRequest(
