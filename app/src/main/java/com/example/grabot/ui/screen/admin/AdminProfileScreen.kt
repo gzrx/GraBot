@@ -112,7 +112,8 @@ fun InfoRow(
 fun AdminProfileScreen(
     authViewModel: AuthViewModel,
     navController: NavHostController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    adminViewModel: AdminViewModel
 ) {
     data class DummyManager(val privilegeLevel: String, val privilegeExpiry: Date?)
     data class DummyUser(

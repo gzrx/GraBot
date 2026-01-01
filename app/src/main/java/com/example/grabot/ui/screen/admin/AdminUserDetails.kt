@@ -41,12 +41,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.grabot.R
+import com.example.grabot.ui.screen.auth.AuthViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ManageUserDetailsUI(
-    onBackClick: () -> Unit = {},
-    onDeleteClick: () -> Unit = {},
+fun AdminUserDetails(
+    authViewModel: AuthViewModel,
     navController: NavController
 ) {
     Scaffold(
@@ -54,7 +54,9 @@ fun ManageUserDetailsUI(
             TopAppBar(
                 title = { Text("User Details", fontWeight = FontWeight.Bold, fontSize = 20.sp) },
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) {
+                    IconButton(onClick = {
+
+                    }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -153,7 +155,9 @@ fun ManageUserDetailsUI(
 
                 // Delete Button
                 Button(
-                    onClick = onDeleteClick,
+                    onClick = {
+                        // TODO: Handle delete button click
+                    },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF5350)),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()

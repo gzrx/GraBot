@@ -10,6 +10,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,8 +27,18 @@ import com.example.grabot.ui.screen.auth.AuthViewModel
 @Composable
 fun AdminBookingDetailsScreen(
     authViewModel: AuthViewModel,
-    navController: NavController
+    adminViewModel: AdminViewModel,
+    navController: NavController,
+    bookId: String
 ) {
+    // 1. Observe the LiveData state
+    val bookingState by adminViewModel.singleBookingState.observeAsState(AdminBookingState.Idle)
+
+    // 2. Fetch data on entry
+    LaunchedEffect(bookId) {
+        adminViewModel.fetchBookingDetails(bookId)
+    }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -38,52 +51,73 @@ fun AdminBookingDetailsScreen(
             )
         }
     ) { paddingValues ->
-        Column(
+        // 3. Handle UI based on state
+        Box(
             modifier = Modifier
-                .padding(paddingValues)
                 .fillMaxSize()
-                .background(Color.White)
-                // Makes the details list scrollable
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp)
+                .padding(paddingValues)
         ) {
-            // Book ID Header
-            Text(
-                text = "Book ID: 12345",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 16.dp)
-            )
+            when (val state = bookingState) {
+                is AdminBookingState.Loading -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                }
 
-            // Data rows matching the "Booking Details" image
-            BookingDetailItem("Date Time", "2024-07-26 15:00")
-            BookingDetailItem("Price", "RM50.00")
-            BookingDetailItem("Distance", "5.00 km")
-            BookingDetailItem("Passenger Count", "4")
-            BookingDetailItem("Passenger ID", "Passenger001")
-            BookingDetailItem("Pickup Location", "KPZ, UKM, Selangor")
-            BookingDetailItem("Destination", "FTSM, UKM, Selangor")
-            BookingDetailItem("Status", "To Pickup")
-            BookingDetailItem("Driver ID", "Driver001")
-            BookingDetailItem("Driver Location", "2.926712, 101.7971")
+                is AdminBookingState.Error -> {
+                    Text(
+                        text = state.message,
+                        color = Color.Red,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
 
-            Spacer(modifier = Modifier.height(24.dp))
+                is AdminBookingState.Success -> {
+                    val booking = state.booking
 
-            // Delete Button
-            Button(
-                onClick = { /* Handle delete action */ },
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .width(120.dp),
-                shape = RoundedCornerShape(8.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
-            ) {
-                Text("Delete", color = Color.White)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.White)
+                            .verticalScroll(rememberScrollState())
+                            .padding(16.dp)
+                    ) {
+                        Text(
+                            text = "Book ID: ${booking.bookId}",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(bottom = 16.dp)
+                        )
+
+                        // Data rows mapping from the real booking object
+                        BookingDetailItem("Date Time", booking.timestamp ?: "N/A")
+                        BookingDetailItem("Price", "RM${booking.fare}")
+                        BookingDetailItem("Distance", "${booking.distance} km")
+                        BookingDetailItem("Passenger Count", "${booking.passengerCount}")
+                        BookingDetailItem("Passenger ID", booking.passengerUsername ?: "N/A")
+                        BookingDetailItem("Pickup Location", booking.fromLocation?.name ?: "Unknown")
+                        BookingDetailItem("Destination", booking.toLocation?.name ?: "Unknown")
+                        BookingDetailItem("Status", booking.status)
+                        BookingDetailItem("Driver ID", booking.driverUsername ?: "Not Assigned")
+
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        Button(
+                            onClick = { /* Implement deleteBooking(bookId) in VM */ },
+                            modifier = Modifier
+                                .align(Alignment.End)
+                                .width(120.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
+                        ) {
+                            Text("Delete", color = Color.White)
+                        }
+                    }
+                }
+                else -> {}
             }
         }
     }
 }
-
 @Composable
 fun BookingDetailItem(label: String, value: String) {
     Row(

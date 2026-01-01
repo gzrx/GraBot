@@ -56,7 +56,7 @@ class LocationTrackingService : Service() {
             override fun run() {
                 fetchActiveBookings()
             }
-        }, 0, 60000) // Fetch every 60 seconds
+        }, 0, 5000) // Fetch every 60 seconds
     }
 
     private fun fetchActiveBookings() {
@@ -96,7 +96,7 @@ class LocationTrackingService : Service() {
             Log.w(TAG, "startLocationUpdates: Location permission not granted. Cannot request updates.")
             return
         }
-        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 15000, 5f, locationListener) // Update every 15s or 5 meters
+        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5000, 5f, locationListener) // Update every 15s or 5 meters
         Log.d(TAG, "startLocationUpdates: Location updates requested.")
     }
 

@@ -124,7 +124,8 @@ fun aggregateBookings(
 @Composable
 fun AdminDashboardScreen(
     authViewModel: AuthViewModel = viewModel(),
-    navController: NavController
+    navController: NavController,
+    adminViewModel: AdminViewModel = viewModel()
 ) {
     var selectedFilter by remember { mutableStateOf("Year") }
     var selectedYear by remember { mutableStateOf(Calendar.getInstance().get(Calendar.YEAR)) }

@@ -41,30 +41,34 @@ import kotlinx.coroutines.launch
 sealed class AdminScreen(
     val title: String,
     val icon: ImageVector,
-    val content: @Composable (NavHostController, AuthViewModel) -> Unit
+    val content: @Composable (NavHostController, AuthViewModel, AdminViewModel) -> Unit,
 ) {
-    object Dashboard : AdminScreen("Dashboard", Icons.Filled.Home, { navController, authViewModel ->
+    object Dashboard : AdminScreen("Dashboard", Icons.Filled.Home, { navController, authViewModel, adminViewModel ->
         AdminDashboardScreen(
             navController = navController,
-            authViewModel = authViewModel
+            authViewModel = authViewModel,
+            adminViewModel = adminViewModel
         )
     })
-    object Bookings : AdminScreen("Bookings", Icons.Filled.List, { navController, authViewModel ->
+    object Bookings : AdminScreen("Bookings", Icons.Filled.List, { navController, authViewModel, adminViewModel ->
         AdminBookingListScreen(
             navController = navController,
-            authViewModel = authViewModel
+            authViewModel = authViewModel,
+            adminViewModel = adminViewModel
         )
     })
-    object Users : AdminScreen("Users", Icons.Filled.People, { navController, authViewModel ->
+    object Users : AdminScreen("Users", Icons.Filled.People, { navController, authViewModel, adminViewModel ->
         AdminUserListScreen(
             navController = navController,
-            authViewModel = authViewModel
+            authViewModel = authViewModel,
+            adminViewModel = adminViewModel
         )
     })
-    object Profile : AdminScreen("Profile", Icons.Filled.Person, { navController, authViewModel ->
+    object Profile : AdminScreen("Profile", Icons.Filled.Person, { navController, authViewModel, adminViewModel ->
         AdminProfileScreen(
             navController = navController,
-            authViewModel = authViewModel
+            authViewModel = authViewModel,
+            adminViewModel = adminViewModel
         )
     })
 
@@ -78,7 +82,8 @@ sealed class AdminScreen(
 @Composable
 fun AdminPager(
     navController: NavHostController,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    adminViewModel: AdminViewModel
 ) {
     val pagerState = rememberPagerState(pageCount = { AdminScreen.items.size })
     val coroutineScope = rememberCoroutineScope()
@@ -106,7 +111,7 @@ fun AdminPager(
                 .fillMaxSize()
                 .padding(padding)
         ) { pageIndex ->
-            AdminScreen.items[pageIndex].content(navController, authViewModel)
+            AdminScreen.items[pageIndex].content(navController, authViewModel, adminViewModel)
         }
     }
 }

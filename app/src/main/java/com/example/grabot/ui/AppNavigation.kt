@@ -19,6 +19,8 @@ import com.example.grabot.GlobalVM
 import com.example.grabot.service.LocationTrackingService
 import com.example.grabot.ui.screen.admin.AdminBookingDetailsScreen
 import com.example.grabot.ui.screen.admin.AdminPager
+import com.example.grabot.ui.screen.admin.AdminUserDetails
+import com.example.grabot.ui.screen.admin.AdminViewModel
 import com.example.grabot.ui.screen.auth.AuthState
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.ui.screen.auth.AuthViewModelFactory
@@ -60,6 +62,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
     val driverViewModel: DriverViewModel = viewModel()
 
+    val adminViewModel: AdminViewModel = viewModel()
+
     val authState = authViewModel.authState.observeAsState()
 
     LaunchedEffect(authState.value) {
@@ -69,6 +73,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     popUpTo(0) { inclusive = true }
                     launchSingleTop = true
                 }
+
+                if (LocationTrackingService.isServiceRunning) {
+                    val intent = Intent(context, LocationTrackingService::class.java)
+                    context.stopService(intent)
+                    LocationTrackingService.isServiceRunning = false
+                    Log.i("AppNavigation", "stop Location Service")
+                }
+
             }
 
             is AuthState.Success -> {
@@ -77,10 +89,22 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                         popUpTo(0) { inclusive = true }
                         launchSingleTop = true
                     }
-                    "DRIVER" -> navController.navigate("driver") {
+
+                    "DRIVER" -> {
+                        if (!LocationTrackingService.isServiceRunning) {
+                            val intent = Intent(context, LocationTrackingService::class.java)
+                            context.startForegroundService(intent)
+                            LocationTrackingService.isServiceRunning = true
+                            Log.i("AppNavigation", "start Location Service")
+                        }
+
+                        navController.navigate("driver") {
                         popUpTo(0) { inclusive = true }
                         launchSingleTop = true
+
                     }
+                    }
+
                     "MANAGER" -> navController.navigate("admin") {
                         popUpTo(0) { inclusive = true }
                         launchSingleTop = true
@@ -133,6 +157,24 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     authViewModel = authViewModel,
                     passengerViewModel = passengerViewModel,
                     bookingId = id ?: "booking_001"
+                )
+            }
+
+            composable("passenger_booking_history") {
+                PassengerBookingHistoryScreen(
+                    navController = navController,
+                    modifier = modifier,
+                    authViewModel = authViewModel,
+                    passengerViewModel = passengerViewModel
+                )
+            }
+
+            composable("passenger_create_booking") {
+                PassengerCreateBookingScreen(
+                    navController = navController,
+                    modifier = modifier,
+                    authViewModel = authViewModel,
+                    passengerViewModel = passengerViewModel
                 )
             }
         }
@@ -194,11 +236,23 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             composable("admin_pager") {
                 AdminPager(
                     navController = navController,
-                    authViewModel = authViewModel
+                    authViewModel = authViewModel,
+                    adminViewModel = adminViewModel
                 )
             }
-            composable("admin_booking_details") {
+            composable("admin_booking_details/{id}") { backStackEntry ->
+                val id = backStackEntry.arguments?.getString("id")
                 AdminBookingDetailsScreen(
+                    navController = navController,
+                    authViewModel = authViewModel,
+                    adminViewModel = adminViewModel,
+                    bookId = id ?: "booking_001"
+
+                )
+
+            }
+            composable("admin_user_details") {
+                AdminUserDetails(
                     navController = navController,
                     authViewModel = authViewModel
                 )

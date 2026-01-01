@@ -6,6 +6,7 @@ import com.example.grabot.model.BookingRequest
 import com.example.grabot.model.IncomeAnalyticsResponse
 import com.example.grabot.model.Location
 import com.example.grabot.model.LocationSearch
+import com.example.grabot.model.User
 import com.example.grabot.ui.screen.auth.ApiBookingResponse
 import com.example.grabot.ui.screen.auth.ApiUserResponse
 import com.example.grabot.ui.imageUpload.UploadResponse
@@ -139,4 +140,17 @@ interface GraBotApi {
 
     ): Response<IncomeAnalyticsResponse>
 
+    @GET("users")
+    suspend fun getAllUsers(
+        @Query("limit") limit: Int? = null,
+        @Query("offset") offset: Int? = null
+    ): Response<List<User>>
+
+    @GET("bookings")
+    suspend fun getAllBookings(
+        @Query("status") status: String? = null,
+        @Query("date") date: String? = null,
+        @Query("limit") limit: Int? = null,
+        @Query("afterId") afterId: String? = null
+    ): Response<List<Booking>>
 }

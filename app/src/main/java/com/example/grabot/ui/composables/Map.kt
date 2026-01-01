@@ -26,8 +26,13 @@ val defaultLocation = Location(
     latitude = 2.9290, longitude = 101.7801
 
 )
+
 @Composable
-fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null, driverLocation: RealTimeLocation? = null) {
+fun OsmMapView(
+    fromLocation: Location? = null,
+    toLocation: Location? = null,
+    driverLocation: RealTimeLocation? = null
+) {
 
     AndroidView(
         modifier = Modifier
@@ -50,7 +55,13 @@ fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null, dri
 
             mapView.overlays.removeAll { it is Marker }
 
-            fun addMarker(latitude: Double, longitude: Double, title: String, isPerson: Boolean = false, isCar: Boolean = false) {
+            fun addMarker(
+                latitude: Double,
+                longitude: Double,
+                title: String,
+                isPerson: Boolean = false,
+                isCar: Boolean = false
+            ) {
                 val marker = Marker(mapView).apply {
                     position = GeoPoint(latitude, longitude)
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
@@ -69,44 +80,63 @@ fun OsmMapView(fromLocation: Location? = null, toLocation: Location? = null, dri
                 mapView.overlays.add(marker)
             }
 
+// 1. Add Markers
             fromLocation?.let { addMarker(it.latitude, it.longitude, "From", true) }
             toLocation?.let { addMarker(it.latitude, it.longitude, "To") }
-            driverLocation?.let { addMarker(it.latitude, it.longitude, "Driver", isCar = true)}
-            Log.d("map", "fromLocation: $fromLocation, toLocation: $toLocation driverLocation: $driverLocation")
+            driverLocation?.let { addMarker(it.latitude, it.longitude, "Driver", isCar = true) }
 
+            Log.d(
+                "map",
+                "Locations -> From: $fromLocation, To: $toLocation, Driver: $driverLocation"
+            )
 
+// 2. Collect all available coordinates into a list of Pairs
+            val points = mutableListOf<Pair<Double, Double>>()
+            fromLocation?.let { points.add(it.latitude to it.longitude) }
+            toLocation?.let { points.add(it.latitude to it.longitude) }
+            driverLocation?.let { points.add(it.latitude to it.longitude) }
+
+// 3. Update Camera View based on available points
             when {
-                fromLocation != null && toLocation != null -> {
-                    val midLat = (fromLocation.latitude + toLocation.latitude) / 2
-                    val midLon = (fromLocation.longitude + toLocation.longitude) / 2
-                    controller.setCenter(GeoPoint(midLat, midLon))
+                points.isNotEmpty() -> {
+                    val minLat = points.minOf { it.first }
+                    val maxLat = points.maxOf { it.first }
+                    val minLon = points.minOf { it.second }
+                    val maxLon = points.maxOf { it.second }
 
-                    val dLat = abs(fromLocation.latitude - toLocation.latitude)
-                    val dLon = abs(fromLocation.longitude - toLocation.longitude)
-                    val h = kotlin.math.sqrt(dLat * dLat + dLon * dLon)
-                    val z = 10 - log2(h) - 1
-                    Log.d("map", "z: $z")
+                    // Calculate Center of the bounding box
+                    val centerLat = (minLat + maxLat) / 2
+                    val centerLon = (minLon + maxLon) / 2
+                    controller.setCenter(GeoPoint(centerLat, centerLon))
 
-                    controller.setZoom(z)
+                    if (points.size >= 2) {
+                        // Calculate span for zoom level
+                        val dLat = maxLat - minLat
+                        val dLon = maxLon - minLon
+                        val maxDelta = maxOf(dLat, dLon)
 
-                }
+                        // Zoom formula: lower 'offset' (the 1.2) means more padding/zoomed out
+                        val calculatedZoom = 10 - log2(maxDelta) - 1.2
 
-                fromLocation != null -> {
-                    controller.setCenter(GeoPoint(fromLocation.latitude, fromLocation.longitude))
-                    controller.setZoom(18.0)
-                }
-
-                toLocation != null -> {
-                    controller.setCenter(GeoPoint(toLocation.latitude, toLocation.longitude))
-                    controller.setZoom(18.0)
+                        // Apply Min/Max zoom constraints (adjust 17.0 for your preferred max zoom)
+                        val finalZoom = calculatedZoom.coerceIn(5.0, 17.0)
+                        controller.setZoom(finalZoom)
+                        Log.d("map", "Calculated Zoom for ${points.size} points: $finalZoom")
+                    } else {
+                        // Only one point exists (From, To, OR Driver)
+                        controller.setZoom(18.0)
+                    }
                 }
 
                 else -> {
+                    // No locations available, use default
                     controller.setCenter(
-                        GeoPoint(defaultLocation.latitude, defaultLocation.longitude)
+                        GeoPoint(
+                            defaultLocation.latitude,
+                            defaultLocation.longitude
+                        )
                     )
                     controller.setZoom(17.0)
-
                 }
             }
 

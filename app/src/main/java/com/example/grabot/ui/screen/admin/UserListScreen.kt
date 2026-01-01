@@ -1,11 +1,13 @@
 package com.example.grabot.ui.screen.admin
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.ArrowForwardIos
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Search
@@ -32,7 +34,8 @@ data class UserItem(
 fun AdminUserListScreen(
     authViewModel: AuthViewModel,
     navController: NavHostController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    adminViewModel: AdminViewModel
 ) {
     var users by remember {
         mutableStateOf(
@@ -108,17 +111,23 @@ fun AdminUserListScreen(
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             items(filteredUsers) { user ->
-                UserCard(user = user, onDelete = {
-                    users = users.filter { it.userId != user.userId }
-                })
+                UserCard(
+                    user = user,
+                    onClick = {
+                        navController.navigate("admin_user_details")
+                    }
+                )
             }
         }
     }
 }
 
 @Composable
-fun UserCard(user: UserItem, onDelete: () -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+fun UserCard(user: UserItem, onClick: () -> Unit) {
+    Column(modifier = Modifier
+        .fillMaxWidth()
+        .clickable( onClick = onClick)
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -138,7 +147,7 @@ fun UserCard(user: UserItem, onDelete: () -> Unit) {
                 )
             }
             Icon(
-                imageVector = Icons.Default.ArrowForwardIos,
+                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
                 tint = Color.Black
@@ -151,16 +160,6 @@ fun UserCard(user: UserItem, onDelete: () -> Unit) {
         UserDetailRow(label = "Phone No.", value = user.phone)
         UserDetailRow(label = "Email", value = user.email)
 
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-            Button(
-                onClick = onDelete,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF007AFF)),
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.padding(top = 8.dp)
-            ) {
-                Text("Delete", color = Color.White, fontWeight = FontWeight.Bold)
-            }
-        }
     }
 }
 
@@ -169,7 +168,8 @@ fun UserDetailRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = 4.dp)
+        ,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(text = label, color = Color(0xFF7D8FA9), fontSize = 14.sp)

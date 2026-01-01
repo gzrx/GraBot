@@ -89,7 +89,8 @@ fun PassengerBookingDetailsScreen(
             stableBooking.value?.let { booking ->
                 OsmMapView(
                     fromLocation = booking.fromLocation,
-                    toLocation = booking.toLocation
+                    toLocation = booking.toLocation,
+                    driverLocation = booking.driverLocation
                 )
             } ?: OsmMapView()
 
@@ -186,7 +187,7 @@ fun PassengerBookingDetailsScreen(
                         }
                     }
 
-                    "ACCEPTED" -> {
+                    "ACCEPTED", "IN_TRANSIT" -> {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
