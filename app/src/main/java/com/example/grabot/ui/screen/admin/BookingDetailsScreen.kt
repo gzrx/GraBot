@@ -1,0 +1,110 @@
+package com.example.grabot.ui.screen.admin
+
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BookingDetailsScreen(onBackClick: () -> Unit = {}) {
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text("Booking Details", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .padding(paddingValues)
+                .fillMaxSize()
+                .background(Color.White)
+                // Makes the details list scrollable
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp)
+        ) {
+            // Book ID Header
+            Text(
+                text = "Book ID: 12345",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
+
+            // Data rows matching the "Booking Details" image
+            BookingDetailItem("Date Time", "2024-07-26 15:00")
+            BookingDetailItem("Price", "RM50.00")
+            BookingDetailItem("Distance", "5.00 km")
+            BookingDetailItem("Passenger Count", "4")
+            BookingDetailItem("Passenger ID", "Passenger001")
+            BookingDetailItem("Pickup Location", "KPZ, UKM, Selangor")
+            BookingDetailItem("Destination", "FTSM, UKM, Selangor")
+            BookingDetailItem("Status", "To Pickup")
+            BookingDetailItem("Driver ID", "Driver001")
+            BookingDetailItem("Driver Location", "2.926712, 101.7971")
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Delete Button
+            Button(
+                onClick = { /* Handle delete action */ },
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .width(120.dp),
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5))
+            ) {
+                Text("Delete", color = Color.White)
+            }
+        }
+    }
+}
+
+@Composable
+fun BookingDetailItem(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = label,
+            color = Color.Gray,
+            fontSize = 16.sp
+        )
+        Text(
+            text = value,
+            color = Color.Black,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Normal
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BookingDetailsScreenPreview() {
+    MaterialTheme {
+        BookingDetailsScreen()
+    }
+}
