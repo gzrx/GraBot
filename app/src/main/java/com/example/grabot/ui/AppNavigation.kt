@@ -3,8 +3,6 @@ package com.example.grabot.ui
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.example.grabot.ui.screen.admin.AdminDashboardScreen
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.livedata.observeAsState
@@ -19,6 +17,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.grabot.GlobalVM
 import com.example.grabot.service.LocationTrackingService
+import com.example.grabot.ui.screen.admin.AdminBookingDetailsScreen
+import com.example.grabot.ui.screen.admin.AdminPager
 import com.example.grabot.ui.screen.auth.AuthState
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.ui.screen.auth.AuthViewModelFactory
@@ -48,14 +48,11 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
     val navController = rememberNavController()
 
-
-
     val authVM: AuthViewModel = viewModel(
         factory = AuthViewModelFactory(UserRepository(context))
     )
 
     GlobalVM.authViewModel = authVM
-
 
     val authViewModel: AuthViewModel = GlobalVM.authViewModel
 
@@ -65,106 +62,58 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
     val authState = authViewModel.authState.observeAsState()
 
-
-    LaunchedEffect(authState.value?.let { it::class }) {
-        val currentRoute = navController.currentDestination?.route
-        if (currentRoute == "admin_dashboard")
-            return@LaunchedEffect
-
+    LaunchedEffect(authState.value) {
         when (val state = authState.value) {
-            is AuthState.Error -> {
+            is AuthState.Error, is AuthState.Idle -> {
                 navController.navigate("login") {
-                    popUpTo(0) {
-                        inclusive = true
-                    }
-                    launchSingleTop = true
-                }
-                Log.i("AppNavigation", "Location Service Running?: ${LocationTrackingService.isServiceRunning}")
-                if (LocationTrackingService.isServiceRunning) {
-                    val intent = Intent(context, LocationTrackingService::class.java)
-                    context.stopService(intent)
-                    LocationTrackingService.isServiceRunning = false
-                    Log.i("AppNavigation", "stop Location Service")
-                }
-            }
-
-            is AuthState.Idle -> {
-
-                Log.d("auth", "go to login")
-
-                navController.navigate("login") {
-                    popUpTo(0) {
-                        inclusive = true
-                    }
+                    popUpTo(0) { inclusive = true }
                     launchSingleTop = true
                 }
             }
 
             is AuthState.Success -> {
-                if (state.user.userRole == "PASSENGER") {
-                    navController.navigate("passenger") {
-                        popUpTo(0) {
-                            inclusive = true
-                        }
+                when (state.user.userRole) {
+                    "PASSENGER" -> navController.navigate("passenger") {
+                        popUpTo(0) { inclusive = true }
                         launchSingleTop = true
                     }
-                } else if (state.user.userRole == "DRIVER") {
-                    navController.navigate("driver") {
-                        popUpTo(0) {
-                            inclusive = true
-                        }
+                    "DRIVER" -> navController.navigate("driver") {
+                        popUpTo(0) { inclusive = true }
                         launchSingleTop = true
                     }
-                    Log.i("AppNavigation", "Location Service Running?: ${LocationTrackingService.isServiceRunning}")
-                    if (!LocationTrackingService.isServiceRunning) {
-                        val intent = Intent(context, LocationTrackingService::class.java)
-                        context.startForegroundService(intent)
-                        LocationTrackingService.isServiceRunning = true
-                        Log.i("AppNavigation", "start Location Service")
+                    "MANAGER" -> navController.navigate("admin") {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
                     }
                 }
             }
 
-            AuthState.Loading -> {
-            }
-
-            null -> {
-            }
+            else -> Unit
         }
     }
 
     NavHost(navController = navController, startDestination = "login") {
 
-
         composable("login") {
-
             LoginScreen(
                 navController = navController,
                 modifier = modifier,
                 authViewModel = authViewModel
             )
-
         }
 
         composable("signup") {
-
             SignUpScreen(
                 navController = navController,
                 modifier = modifier,
                 authViewModel = authViewModel
             )
-
         }
-        composable("admin_dashboard") {
-            AdminDashboardScreen()
-        }
-
 
         navigation(
             startDestination = "passenger_pager",
             route = "passenger"
         ) {
-
             composable("passenger_pager") {
                 PassengerPager(
                     navController = navController,
@@ -173,31 +122,11 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     passengerViewModel = passengerViewModel
                 )
             }
-
-            composable("passenger_booking_history") {
-                PassengerBookingHistoryScreen(
-                    navController = navController,
-                    modifier = modifier,
-                    authViewModel = authViewModel,
-                    passengerViewModel = passengerViewModel
-                )
-            }
-
-            composable("passenger_create_booking") {
-                PassengerCreateBookingScreen(
-                    navController = navController,
-                    modifier = modifier,
-                    authViewModel = authViewModel,
-                    passengerViewModel = passengerViewModel
-                )
-            }
-
             composable(
                 route = "passenger_booking_details/{id}",
                 arguments = listOf(navArgument("id") { type = NavType.StringType })
             ) { backStackEntry ->
                 val id = backStackEntry.arguments?.getString("id")
-
                 PassengerBookingDetailsScreen(
                     navController = navController,
                     modifier = modifier,
@@ -206,7 +135,6 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     bookingId = id ?: "booking_001"
                 )
             }
-
         }
 
         navigation(
@@ -226,7 +154,6 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 arguments = listOf(navArgument("id") { type = NavType.StringType })
             ) { backStackEntry ->
                 val id = backStackEntry.arguments?.getString("id")
-
                 DriverBookingDetailsScreen(
                     navController = navController,
                     modifier = modifier,
@@ -242,7 +169,6 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     driverViewModel = driverViewModel
                 )
             }
-
             composable("driver_accepted_booking") {
                 DriverAcceptedBookingView(
                     navController = navController,
@@ -251,7 +177,6 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     driverViewModel = driverViewModel
                 )
             }
-
             composable("driver_income") {
                 DriverIncomeScreen(
                     navController = navController,
@@ -260,10 +185,24 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     driverViewModel = driverViewModel
                 )
             }
+        }
 
+        navigation(
+            startDestination = "admin_pager",
+            route = "admin"
+        ) {
+            composable("admin_pager") {
+                AdminPager(
+                    navController = navController,
+                    authViewModel = authViewModel
+                )
+            }
+            composable("admin_booking_details") {
+                AdminBookingDetailsScreen(
+                    navController = navController,
+                    authViewModel = authViewModel
+                )
+            }
         }
     }
 }
-
-
-

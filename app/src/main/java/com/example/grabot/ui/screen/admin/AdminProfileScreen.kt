@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
+import com.example.grabot.ui.screen.auth.AuthViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -109,6 +110,7 @@ fun InfoRow(
 
 @Composable
 fun AdminProfileScreen(
+    authViewModel: AuthViewModel,
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {

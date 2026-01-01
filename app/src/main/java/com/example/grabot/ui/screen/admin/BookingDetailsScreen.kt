@@ -17,16 +17,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.example.grabot.ui.screen.auth.AuthViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BookingDetailsScreen(onBackClick: () -> Unit = {}) {
+fun AdminBookingDetailsScreen(
+    authViewModel: AuthViewModel,
+    navController: NavController
+) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text("Booking Details", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = onBackClick) {
+                    IconButton(onClick = { navController.popBackStack() }) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 }
@@ -98,13 +103,5 @@ fun BookingDetailItem(label: String, value: String) {
             fontSize = 16.sp,
             fontWeight = FontWeight.Normal
         )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun BookingDetailsScreenPreview() {
-    MaterialTheme {
-        BookingDetailsScreen()
     }
 }

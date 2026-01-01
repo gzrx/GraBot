@@ -18,6 +18,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.example.grabot.ui.screen.auth.AuthViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -33,7 +35,10 @@ data class Booking(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BookingListScreen() {
+fun AdminBookingListScreen(
+    authViewModel: AuthViewModel,
+    navController: NavController
+) {
     // --- 1. State for Data ---
     val bookings = remember {
         mutableStateListOf(
@@ -119,7 +124,7 @@ fun BookingListScreen() {
             CenterAlignedTopAppBar(
                 title = { Text("Bookings", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = { }) {
+                    IconButton(onClick = { navController.popBackStack()}) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 }
@@ -284,13 +289,5 @@ fun BookingDetailRow(label: String, value: String) {
     ) {
         Text(text = label, color = Color.Gray)
         Text(text = value, fontWeight = FontWeight.Medium)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun BookingListScreenPreview() {
-    MaterialTheme {
-        BookingListScreen()
     }
 }

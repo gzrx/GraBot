@@ -1,14 +1,13 @@
 package com.example.grabot.ui.screen.admin
 
 import android.app.DatePickerDialog
-import android.content.Context
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,9 +19,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import com.example.grabot.ui.screen.auth.AuthViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -55,7 +56,6 @@ fun aggregateBookings(
     val cal = Calendar.getInstance()
     val sdfDay = SimpleDateFormat("dd MMM", Locale.getDefault())
     val sdfMonth = SimpleDateFormat("MMM", Locale.getDefault())
-    val daysOfWeek = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
     return when (filter) {
         "Day" -> {
@@ -68,7 +68,6 @@ fun aggregateBookings(
         }
         "Week" -> {
             if (selectedWeek == null || selectedMonth == null) return emptyList()
-            // Compute first day of selected week
             val calWeek = Calendar.getInstance().apply {
                 set(Calendar.YEAR, selectedYear)
                 set(Calendar.MONTH, selectedMonth)
@@ -123,7 +122,10 @@ fun aggregateBookings(
 
 
 @Composable
-fun AdminDashboardScreen() {
+fun AdminDashboardScreen(
+    authViewModel: AuthViewModel = viewModel(),
+    navController: NavController
+) {
     var selectedFilter by remember { mutableStateOf("Year") }
     var selectedYear by remember { mutableStateOf(Calendar.getInstance().get(Calendar.YEAR)) }
     var selectedMonth by remember { mutableStateOf(Calendar.getInstance().get(Calendar.MONTH)) }
@@ -132,7 +134,6 @@ fun AdminDashboardScreen() {
 
     val context = LocalContext.current
 
-    // Dynamic Picker
     fun openSecondaryPicker() {
         when (selectedFilter) {
             "Day" -> {
@@ -222,8 +223,7 @@ fun AdminDashboardScreen() {
     val growthPercent = if (prevTotal != 0) ((totalBookings - prevTotal) * 100 / prevTotal) else 0
 
     Scaffold(
-        containerColor = Color(0xFFF9F9F9),
-        bottomBar = { AdminBottomNav() }
+        containerColor = Color(0xFFF9F9F9)
     ) { padding ->
         Column(
             modifier = Modifier
@@ -233,9 +233,21 @@ fun AdminDashboardScreen() {
         ) {
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Menu, contentDescription = "Menu", tint = Color(0xFF1C1C1E))
-                Spacer(modifier = Modifier.width(12.dp))
                 Text("Dashboard", fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF1C1C1E))
+                Spacer(modifier = Modifier.weight(1f))
+                Button(
+                    onClick = { authViewModel.logout() },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.White
+                    ),
+                    border = BorderStroke(1.dp, Color.Black),
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                        contentDescription = "Logout",
+                        tint = Color.Black
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -300,7 +312,9 @@ fun AdminDashboardScreen() {
 
             Button(
                 onClick = {},
-                modifier = Modifier.fillMaxWidth().height(50.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1C1C1E))
             ) {
@@ -310,22 +324,13 @@ fun AdminDashboardScreen() {
     }
 }
 
-
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun AdminDashboardPreview() {
-    MaterialTheme {
-        AdminDashboardScreen()
-    }
-}
-
-
 @Composable
 fun BookingLineChart(data: List<Pair<String, Int>>) {
     var selectedPoint by remember { mutableStateOf<Pair<String, Int>?>(null) }
 
-    Box(modifier = Modifier.fillMaxWidth().height(140.dp)) {
+    Box(modifier = Modifier
+        .fillMaxWidth()
+        .height(140.dp)) {
         Canvas(modifier = Modifier
             .fillMaxWidth()
             .height(120.dp)
@@ -352,7 +357,9 @@ fun BookingLineChart(data: List<Pair<String, Int>>) {
         selectedPoint?.let { point ->
             Card(shape = RoundedCornerShape(8.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                modifier = Modifier.align(Alignment.TopStart).offset(x = 16.dp, y = 0.dp)) {
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset(x = 16.dp, y = 0.dp)) {
                 Column(modifier = Modifier.padding(8.dp)) {
                     Text(point.first, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Text("RM ${point.second}", fontSize = 12.sp)
@@ -364,7 +371,9 @@ fun BookingLineChart(data: List<Pair<String, Int>>) {
 
 @Composable
 fun StatCard(title: String, value: String, bgColor: Color, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.height(95.dp).padding(4.dp),
+    Card(modifier = modifier
+        .height(95.dp)
+        .padding(4.dp),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = bgColor),
         elevation = CardDefaults.cardElevation(8.dp)) {
@@ -372,15 +381,6 @@ fun StatCard(title: String, value: String, bgColor: Color, modifier: Modifier = 
             Text(title, fontSize = 12.sp, color = Color(0xFF3C3C43), fontWeight = FontWeight.SemiBold)
             Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1C1C1E))
         }
-    }
-}
-
-@Composable
-fun AdminBottomNav() {
-    NavigationBar(containerColor = Color.White, tonalElevation = 4.dp) {
-        NavigationBarItem(selected = true, onClick = {}, icon = { Icon(Icons.Default.Home, null, tint = Color(0xFF1C1C1E)) }, label = { Text("Home", color = Color(0xFF1C1C1E)) })
-        NavigationBarItem(selected = false, onClick = {}, icon = { Icon(Icons.Default.CalendarToday, null, tint = Color(0xFF3C3C43)) }, label = { Text("Bookings", color = Color(0xFF3C3C43)) })
-        NavigationBarItem(selected = false, onClick = {}, icon = { Icon(Icons.Default.Person, null, tint = Color(0xFF3C3C43)) }, label = { Text("Users", color = Color(0xFF3C3C43)) })
     }
 }
 
@@ -402,5 +402,4 @@ fun FilterDropdown(selectedFilter: String, onFilterSelected: (String) -> Unit) {
         }
     }
 }
-
 

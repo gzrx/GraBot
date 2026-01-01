@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.grabot.ui.screen.auth.AuthViewModel
 
 data class UserItem(
     val userId: String,
@@ -28,7 +29,8 @@ data class UserItem(
 )
 
 @Composable
-fun UserListScreen(
+fun AdminUserListScreen(
+    authViewModel: AuthViewModel,
     navController: NavHostController,
     modifier: Modifier = Modifier
 ) {

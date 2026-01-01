@@ -119,14 +119,6 @@ fun LoginScreen(
                 )
 
             }
-            Button(
-                onClick = {
-                    navController.navigate("admin_dashboard")
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("TEST → Admin Dashboard")
-            }
 
         }
     }
