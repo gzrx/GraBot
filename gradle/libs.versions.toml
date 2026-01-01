@@ -24,6 +24,7 @@ osmdroidAndroid = "6.1.20"
 playServicesLocation = "21.0.1"
 mockitoCore = "5.10.0"
 mockitoKotlin = "5.2.1"
+foundation = "1.10.0"
 
 [libraries]
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
@@ -57,6 +58,7 @@ osmdroid-android = { group = "org.osmdroid", name = "osmdroid-android", version.
 mockito-core = { group = "org.mockito", name = "mockito-core", version.ref = "mockitoCore" }
 mockito-kotlin = { group = "org.mockito.kotlin", name = "mockito-kotlin", version.ref = "mockitoKotlin" }
 play-services-location = { group = "implementation ", name = "play-services-location", version.ref = "playServicesLocation" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation", version.ref = "foundation" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

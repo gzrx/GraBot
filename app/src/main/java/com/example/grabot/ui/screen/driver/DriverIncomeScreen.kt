@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import com.example.grabot.ui.screen.auth.AuthViewModel
+import java.time.YearMonth
 
 
 data class UIDailyIncome(
@@ -40,18 +43,19 @@ fun DriverIncomeScreen(
     val incomeState by driverViewModel.incomeState.collectAsState()
     val isLoading = incomeState?.isLoading ?: false
 
-    var selectedMonth by remember { mutableStateOf(1) } // 1..12
+    // Selected month (1..12)
+    var selectedMonth by remember { mutableStateOf(1) }
+    var selectedYear by remember { mutableStateOf(2026) }
+
     val months = listOf(
         "January", "February", "March", "April", "May", "June",
         "July", "August", "September", "October", "November", "December"
     )
 
-    // -------------------------------
     // Map API dailyData to include `day`
-    // -------------------------------
     val dailyIncomeWithDay = remember(incomeState, selectedMonth) {
         incomeState?.dailyData
-            ?.filter { it.date.substring(5, 7).toInt() == selectedMonth } // only selected month
+            ?.filter { it.date.substring(5, 7).toInt() == selectedMonth }
             ?.map { apiIncome ->
                 UIDailyIncome(
                     day = apiIncome.date.substring(8, 10).toInt(),
@@ -82,38 +86,60 @@ fun DriverIncomeScreen(
                 CircularProgressIndicator()
             }
         } else {
+            // -------------------------------
+            // Month cards with auto scroll
+            // -------------------------------
+            val listState = rememberLazyListState()
 
-            // -------------------------------
-            // Month cards
-            // -------------------------------
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(months) { month ->
-                    val monthIndex = months.indexOf(month) + 1
+            // Scroll to selectedMonth (latest month) on initial load
+            LaunchedEffect(Unit) {
+                listState.scrollToItem(selectedMonth - 1)
+            }
+
+// 1. Generate the list of months (e.g., last 12 months starting from now)
+            val currentMonth = YearMonth.now() // January 2026
+            val monthList = remember {
+                (0..11).map { currentMonth.minusMonths(it.toLong()) }
+            }
+
+            LazyRow(
+                state = listState,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(monthList) { yearMonth ->
+                    // 2. Filter logic: Match both Year and Month
                     val monthIncome = incomeState?.dailyData
-                        ?.filter { it.date.substring(5, 7).toInt() == monthIndex }
+                        ?.filter {
+                            // Assumes date format "YYYY-MM-DD"
+                            it.date.startsWith(yearMonth.toString())
+                        }
                         ?.sumOf { it.income } ?: 0.0
+
+                    val isSelected = selectedMonth == yearMonth.monthValue && selectedYear == yearMonth.year
 
                     Card(
                         modifier = Modifier
                             .width(220.dp)
                             .height(120.dp)
-                            .clickable { selectedMonth = monthIndex }
+                            .clickable {
+                                selectedMonth = yearMonth.monthValue
+                                selectedYear = yearMonth.year
+                            }
                             .border(1.dp, Color.Gray.copy(alpha = 0.3f), RoundedCornerShape(12.dp)),
                         shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (selectedMonth == monthIndex)
-                                Color.Gray else Color.LightGray.copy(alpha = 0.4f)
+                            containerColor = if (isSelected) Color.Gray else Color.LightGray.copy(alpha = 0.4f)
                         )
                     ) {
                         Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(12.dp),
+                            modifier = Modifier.fillMaxSize().padding(12.dp),
                             verticalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(month, fontSize = 14.sp)
-                            Text("RM ${monthIncome.toInt()}", fontSize = 20.sp)
-                            Text("0%", fontSize = 12.sp) // placeholder for changePercentage
+                            // Displays "JANUARY 2026", "DECEMBER 2025", etc.
+                            Text("${yearMonth.month.name} ${yearMonth.year}", fontSize = 14.sp)
+                            Text("RM ${String.format("%.2f", monthIncome)}", fontSize = 20.sp)
+                            Text("0%", fontSize = 12.sp)
                         }
                     }
                 }
