@@ -1,6 +1,7 @@
 package com.example.grabot.ui
 
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,6 +16,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.grabot.GlobalVM
+import com.example.grabot.service.LocationTrackingService
 import com.example.grabot.ui.screen.auth.AuthState
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.ui.screen.auth.AuthViewModelFactory
@@ -71,6 +73,13 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     }
                     launchSingleTop = true
                 }
+                Log.i("AppNavigation", "Location Service Running?: ${LocationTrackingService.isServiceRunning}")
+                if (LocationTrackingService.isServiceRunning) {
+                    val intent = Intent(context, LocationTrackingService::class.java)
+                    context.stopService(intent)
+                    LocationTrackingService.isServiceRunning = false
+                    Log.i("AppNavigation", "stop Location Service")
+                }
             }
 
             is AuthState.Idle -> {
@@ -99,6 +108,13 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                             inclusive = true
                         }
                         launchSingleTop = true
+                    }
+                    Log.i("AppNavigation", "Location Service Running?: ${LocationTrackingService.isServiceRunning}")
+                    if (!LocationTrackingService.isServiceRunning) {
+                        val intent = Intent(context, LocationTrackingService::class.java)
+                        context.startForegroundService(intent)
+                        LocationTrackingService.isServiceRunning = true
+                        Log.i("AppNavigation", "start Location Service")
                     }
                 }
             }
