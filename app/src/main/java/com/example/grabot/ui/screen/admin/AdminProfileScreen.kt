@@ -11,11 +11,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -23,6 +25,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import coil.compose.AsyncImage
+import com.example.grabot.GlobalVM
+import com.example.grabot.ui.imageUpload.ImagePicker
+import com.example.grabot.ui.screen.auth.AuthState
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import java.text.SimpleDateFormat
 import java.util.*
@@ -115,39 +120,20 @@ fun AdminProfileScreen(
     modifier: Modifier = Modifier,
     adminViewModel: AdminViewModel
 ) {
-    data class DummyManager(val privilegeLevel: String, val privilegeExpiry: Date?)
-    data class DummyUser(
-        val username: String,
-        val name: String,
-        val email: String,
-        val phone: String,
-        val profileImageUrl: String,
-        val manager: DummyManager?
-    )
-
-    val user = remember {
-        DummyUser(
-            username = "admin01",
-            name = "Iman Afiq",
-            email = "admin@grabot.com",
-            phone = "0123456789",
-            profileImageUrl = "uploads/default_admin.png",
-            manager = DummyManager(privilegeLevel = "ADMIN", privilegeExpiry = null)
-        )
-    }
+    // 🔹 Get real user data from AuthViewModel
+    val authState by GlobalVM.authViewModel.authState.observeAsState()
+    val user = (authState as? AuthState.Success)?.user ?: return
 
     var isEditing by remember { mutableStateOf(false) }
     var isEmailEditable by remember { mutableStateOf(false) }
     var isPhoneEditable by remember { mutableStateOf(false) }
+
+    // 🔹 State for editable fields
     var email by remember { mutableStateOf(user.email) }
     var phone by remember { mutableStateOf(user.phone) }
+    var profileImageUri by remember { mutableStateOf<Uri?>(null) }
 
-    // 🔹 Added your requested Status Logic
-    val accountStatus = if (user.manager?.privilegeLevel == "ADMIN") {
-        "Full Access"
-    } else {
-        "Read-Only"
-    }
+    val context = LocalContext.current
 
     Column(
         modifier = modifier
@@ -165,7 +151,6 @@ fun AdminProfileScreen(
         )
 
         HorizontalDivider(thickness = 3.dp, color = Color.LightGray)
-
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
@@ -177,6 +162,7 @@ fun AdminProfileScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        // 🔹 Profile Image with Picker support
         Box(
             contentAlignment = Alignment.BottomEnd,
             modifier = Modifier
@@ -184,21 +170,28 @@ fun AdminProfileScreen(
                 .clip(CircleShape)
                 .border(2.dp, Color.Black, CircleShape)
         ) {
-            AsyncImage(
-                model = "https://128.199.120.76/${user.profileImageUrl}",
-                contentDescription = "Profile Image",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
+            if (isEditing) {
+                // Use your existing ImagePicker component
+                ImagePicker(
+                    defaultUri = null,
+                    shape = CircleShape,
+                    size = 200.dp,
+                    modifier = Modifier,
+                    onImageSelected = { profileImageUri = it }
+                )
+            } else {
+                AsyncImage(
+                    model = "https://128.199.120.76/${user.profileImageUrl}",
+                    contentDescription = "Profile Image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = "Username: ${user.username}",
-            fontSize = 12.sp,
-            color = Color.DarkGray
-        )
+        Text(text = "Username: ${user.username}", fontSize = 12.sp, color = Color.DarkGray)
 
         Spacer(modifier = Modifier.height(16.dp))
         HorizontalDivider()
@@ -232,19 +225,24 @@ fun AdminProfileScreen(
             value = user.manager?.privilegeLevel ?: "VIEWER"
         )
 
-        // 🔹 Updated to use the accountStatus variable
-        InfoRow(
-            title = "Account Status",
-            value = accountStatus
-        )
 
         Spacer(modifier = Modifier.weight(1f))
 
+        // 🔹 Save Logic
         Button(
             onClick = {
                 if (isEditing) {
+                    // Close text fields
                     isEmailEditable = false
                     isPhoneEditable = false
+
+                    // Call update API
+                    authViewModel.updateUser(
+                        email = email,
+                        phone = phone,
+                        profileImageUri = profileImageUri,
+                        context = context
+                    )
                 }
                 isEditing = !isEditing
             },

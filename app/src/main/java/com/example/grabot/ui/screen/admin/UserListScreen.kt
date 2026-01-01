@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
@@ -20,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.grabot.model.User
 import com.example.grabot.ui.screen.auth.AuthViewModel
 
 data class UserItem(
@@ -32,73 +34,60 @@ data class UserItem(
 
 @Composable
 fun AdminUserListScreen(
-    authViewModel: AuthViewModel,
     navController: NavHostController,
-    modifier: Modifier = Modifier,
-    adminViewModel: AdminViewModel
+    adminViewModel: AdminViewModel,
+    authViewModel: AuthViewModel
 ) {
-    var users by remember {
-        mutableStateOf(
-            listOf(
-                UserItem("12345", "Driver", "Muhammad Iman Afiq Bin Shahrul", "+60-196535285", "afiqiman321@gmail.com"),
-                UserItem("U002", "Passenger", "Yvette Tan", "0198765432", "yvette@grabot.com"),
-            )
-        )
-    }
-
+    val state = adminViewModel.userListState
     var searchQuery by remember { mutableStateOf("") }
     var selectedRole by remember { mutableStateOf("Type") }
 
-    val filteredUsers = users.filter { user ->
-        (user.name.contains(searchQuery, ignoreCase = true) ||
-                user.userId.contains(searchQuery, ignoreCase = true)) &&
-                (selectedRole == "Type" || user.role == selectedRole)
+    // Refresh when filter changes
+    LaunchedEffect(selectedRole) {
+        adminViewModel.refreshUsers(role = selectedRole)
+    }
+
+    // Local filtering for the search bar (filtering what's already loaded)
+    val displayList = state.users.filter { user ->
+        user.name.contains(searchQuery, ignoreCase = true) ||
+                user.username.contains(searchQuery, ignoreCase = true)
     }
 
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
-            .padding(20.dp)
+            .background(Color(0xFFF8F9FA)) // Matched background color
+            .padding(horizontal = 16.dp)
     ) {
-        TextField(
+        // Search Bar (Styling matched to Booking Screen)
+        OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            placeholder = { Text("Search user", color = Color(0xFF7D8FA9)) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF7D8FA9)) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            placeholder = { Text("Search users", color = Color.Gray) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             shape = RoundedCornerShape(12.dp),
-            colors = TextFieldDefaults.colors(
-                focusedTextColor = Color.Black,
-                unfocusedTextColor = Color.Black,
-                focusedContainerColor = Color(0xFFF1F4F8),
-                unfocusedContainerColor = Color(0xFFF1F4F8),
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = Color(0xFFF1F3F4),
+                unfocusedContainerColor = Color(0xFFF1F3F4),
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent,
             )
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
+        // Role Filter Chip
         var expanded by remember { mutableStateOf(false) }
         Box {
-            Surface(
+            FilterChip(
+                selected = selectedRole != "Type",
                 onClick = { expanded = true },
-                color = Color(0xFFF1F4F8),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(text = selectedRole, color = Color.Black)
-                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = null)
-                }
-            }
+                label = { Text(selectedRole) },
+                trailingIcon = { Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp)) }
+            )
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                listOf("Type", "Driver", "Passenger").forEach { role ->
+                listOf("Type", "DRIVER", "PASSENGER").forEach { role ->
                     DropdownMenuItem(text = { Text(role) }, onClick = {
                         selectedRole = role
                         expanded = false
@@ -107,59 +96,76 @@ fun AdminUserListScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            items(filteredUsers) { user ->
+        // Paginated User List
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(bottom = 16.dp)
+        ) {
+            itemsIndexed(displayList) { index, user ->
                 UserCard(
                     user = user,
-                    onClick = {
-                        navController.navigate("admin_user_details")
-                    }
+                    onClick = { navController.navigate("admin_user_details/${user.username}") }
                 )
+
+                // Trigger pagination: If we are near the end of the loaded list
+                if (index >= state.users.size - 1 && !state.isLoading && !state.endReached) {
+                    adminViewModel.loadNextUsers(role = selectedRole)
+                }
+            }
+
+            // Loading Indicator at bottom
+            if (state.isLoading) {
+                item {
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(strokeWidth = 2.dp)
+                    }
+                }
+            }
+
+            // Empty State
+            if (!state.isLoading && displayList.isEmpty()) {
+                item {
+                    Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("No users found", color = Color.Gray)
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-fun UserCard(user: UserItem, onClick: () -> Unit) {
-    Column(modifier = Modifier
-        .fillMaxWidth()
-        .clickable( onClick = onClick)
+fun UserCard(user: User, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(8.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Text(
-                    text = "User ID: ${user.userId}",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Black
-                )
-                Text(
-                    text = user.role,
-                    fontSize = 14.sp,
-                    color = Color(0xFF7D8FA9)
-                )
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = "User ID: ${user.username}",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
+                    Text(text = user.userRole, color = Color.Gray, fontSize = 14.sp)
+                }
+                Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(16.dp))
             }
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = Color.Black
-            )
+            Spacer(modifier = Modifier.height(12.dp))
+            UserDetailRow("Name", user.name)
+            UserDetailRow("Email", user.email)
+            UserDetailRow("Phone", user.phone)
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        UserDetailRow(label = "Name", value = user.name)
-        UserDetailRow(label = "Phone No.", value = user.phone)
-        UserDetailRow(label = "Email", value = user.email)
-
     }
 }
 

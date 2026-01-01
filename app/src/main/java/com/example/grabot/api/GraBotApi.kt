@@ -142,8 +142,10 @@ interface GraBotApi {
 
     @GET("users")
     suspend fun getAllUsers(
+        @Query("offset") offset: Int? = null,
         @Query("limit") limit: Int? = null,
-        @Query("offset") offset: Int? = null
+        @Query("afterId") afterId: String? = null,
+        @Query("userRole") userRole: String? = null,
     ): Response<List<User>>
 
     @GET("bookings")

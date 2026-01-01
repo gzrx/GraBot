@@ -66,7 +66,13 @@ data class User(
     val phone: String,
     val createdAt: String,
     val profileImageUrl: String,
-    val driver: Driver?
+    val driver: Driver?,
+    val manager: Manager?
+)
+
+data class Manager(
+    val privilegeLevel: String
+
 )
 
 

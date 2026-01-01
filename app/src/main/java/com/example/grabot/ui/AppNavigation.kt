@@ -84,6 +84,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             }
 
             is AuthState.Success -> {
+
+                Log.d("AppNavigation", "User Role: ${state.user}")
+
                 when (state.user.userRole) {
                     "PASSENGER" -> navController.navigate("passenger") {
                         popUpTo(0) { inclusive = true }

@@ -24,10 +24,14 @@ data class AdminBookingListState(
 )
 
 // State for User Management
+// Updated State for User Management
 data class UserListState(
     val users: List<User> = emptyList(),
     val isLoading: Boolean = false,
-    val error: String? = null
+    val isRefreshing: Boolean = false,
+    val error: String? = null,
+    val endReached: Boolean = false,
+    val lastCursor: String? = null
 )
 
 sealed class AdminBookingState {
@@ -36,6 +40,8 @@ sealed class AdminBookingState {
     data class Success(val booking: Booking) : AdminBookingState()
     data class Error(val message: String) : AdminBookingState()
 }
+
+
 
 class AdminViewModel : ViewModel() {
 
@@ -48,7 +54,6 @@ class AdminViewModel : ViewModel() {
     // State for observing users in the Admin UI
     var userListState by mutableStateOf(UserListState())
         private set
-
     private val TAG = "AdminViewModel"
 
     /**
@@ -165,32 +170,63 @@ class AdminViewModel : ViewModel() {
     }
 
     /**
-     * Fetches a list of all registered users (Drivers and Passengers).
+     * Resets and fetches the first page of users
      */
-    fun fetchAllUsers() {
+    fun refreshUsers(role: String? = null) {
         viewModelScope.launch {
-            try {
-                userListState = userListState.copy(isLoading = true, error = null)
+            userListState = userListState.copy(isRefreshing = true, users = emptyList(), endReached = false)
+            fetchUsers(cursor = null, role = role, isRefresh = true)
+        }
+    }
 
-                // Assuming your API has an endpoint to list users
-                val response = grabotApi.getAllUsers()
+    /**
+     * Loads the next page of users
+     */
+    fun loadNextUsers(role: String? = null) {
+        if (userListState.isLoading || userListState.endReached) return
 
-                if (response.isSuccessful) {
-                    userListState = userListState.copy(
-                        users = response.body() ?: emptyList(),
-                        isLoading = false
-                    )
-                } else {
-                    handleAuthError(response.code())
-                    userListState = userListState.copy(
-                        isLoading = false,
-                        error = "Failed to fetch users: ${response.code()}"
-                    )
-                }
-            } catch (e: Exception) {
-                userListState = userListState.copy(isLoading = false, error = e.message)
-                Log.e("AdminViewModel", "Error fetching users: ${e.message}")
+        viewModelScope.launch {
+            userListState = userListState.copy(isLoading = true)
+            fetchUsers(cursor = userListState.lastCursor, role = role)
+        }
+    }
+
+    private suspend fun fetchUsers(
+        cursor: String?,
+        role: String?,
+        isRefresh: Boolean = false
+    ) {
+        try {
+            // Adjust "role" to null if it's the default "Type" filter
+            val roleParam = if (role == "Type") null else role
+
+            val response = grabotApi.getAllUsers(
+                limit = PAGE_SIZE,
+                afterId = cursor,
+                userRole = roleParam
+            )
+
+            if (response.isSuccessful) {
+                val newUsers = response.body() ?: emptyList()
+                val updatedList = if (isRefresh) newUsers else userListState.users + newUsers
+
+                // Assuming User model has 'userId' or similar unique ID for the cursor
+                val nextCursor = newUsers.lastOrNull()?.username
+                val isEnd = newUsers.size < PAGE_SIZE
+
+                userListState = userListState.copy(
+                    users = updatedList,
+                    isLoading = false,
+                    isRefreshing = false,
+                    lastCursor = nextCursor,
+                    endReached = isEnd
+                )
+            } else {
+                handleAuthError(response.code())
+                userListState = userListState.copy(isLoading = false, isRefreshing = false, error = "Error: ${response.code()}")
             }
+        } catch (e: Exception) {
+            userListState = userListState.copy(isLoading = false, isRefreshing = false, error = e.message)
         }
     }
 
