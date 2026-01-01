@@ -1,7 +1,6 @@
 package com.example.grabot.ui.screen.admin
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -57,7 +56,6 @@ fun UserListScreen(
             .background(Color.White)
             .padding(20.dp)
     ) {
-        // --- Search Bar ---
         TextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
@@ -68,11 +66,8 @@ fun UserListScreen(
                 .height(56.dp),
             shape = RoundedCornerShape(12.dp),
             colors = TextFieldDefaults.colors(
-                // This makes the typed text black
                 focusedTextColor = Color.Black,
                 unfocusedTextColor = Color.Black,
-
-                // Keeps the background light grey as per the image
                 focusedContainerColor = Color(0xFFF1F4F8),
                 unfocusedContainerColor = Color(0xFFF1F4F8),
                 focusedIndicatorColor = Color.Transparent,
@@ -82,7 +77,6 @@ fun UserListScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // --- Role Filter Dropdown ---
         var expanded by remember { mutableStateOf(false) }
         Box {
             Surface(
@@ -110,7 +104,6 @@ fun UserListScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // --- User List ---
         LazyColumn(verticalArrangement = Arrangement.spacedBy(20.dp)) {
             items(filteredUsers) { user ->
                 UserCard(user = user, onDelete = {
@@ -152,12 +145,10 @@ fun UserCard(user: UserItem, onDelete: () -> Unit) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Data Rows
         UserDetailRow(label = "Name", value = user.name)
         UserDetailRow(label = "Phone No.", value = user.phone)
         UserDetailRow(label = "Email", value = user.email)
 
-        // Delete Button
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
             Button(
                 onClick = onDelete,
