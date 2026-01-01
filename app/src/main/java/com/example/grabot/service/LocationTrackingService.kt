@@ -56,7 +56,7 @@ class LocationTrackingService : Service() {
             override fun run() {
                 fetchActiveBookings()
             }
-        }, 0, 5000) // Fetch every 60 seconds
+        }, 0, 15000) // Fetch every 60 seconds
     }
 
     private fun fetchActiveBookings() {
