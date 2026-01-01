@@ -3,6 +3,8 @@ package com.example.grabot.ui
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.example.grabot.ui.screen.admin.AdminDashboardScreen
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.livedata.observeAsState
@@ -65,6 +67,10 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
 
     LaunchedEffect(authState.value?.let { it::class }) {
+        val currentRoute = navController.currentDestination?.route
+        if (currentRoute == "admin_dashboard")
+            return@LaunchedEffect
+
         when (val state = authState.value) {
             is AuthState.Error -> {
                 navController.navigate("login") {
@@ -149,6 +155,10 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             )
 
         }
+        composable("admin_dashboard") {
+            AdminDashboardScreen()
+        }
+
 
         navigation(
             startDestination = "passenger_pager",

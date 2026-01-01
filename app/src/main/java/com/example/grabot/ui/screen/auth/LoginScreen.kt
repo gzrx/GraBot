@@ -117,7 +117,17 @@ fun LoginScreen(
                     text = "Sign up",
                     color = MaterialTheme.colorScheme.primary
                 )
+
             }
+            Button(
+                onClick = {
+                    navController.navigate("admin_dashboard")
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("TEST → Admin Dashboard")
+            }
+
         }
     }
 }
