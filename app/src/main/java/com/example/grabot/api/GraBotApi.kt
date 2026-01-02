@@ -3,6 +3,7 @@ package com.example.grabot.api
 import com.example.grabot.model.Booking
 import com.example.grabot.model.BookingCalculate
 import com.example.grabot.model.BookingRequest
+import com.example.grabot.model.DashboardResponse
 import com.example.grabot.model.IncomeAnalyticsResponse
 import com.example.grabot.model.Location
 import com.example.grabot.model.LocationSearch
@@ -13,6 +14,7 @@ import com.example.grabot.ui.imageUpload.UploadResponse
 import com.example.grabot.ui.screen.auth.ApiDriverResponse
 import com.example.grabot.ui.screen.auth.LoginResponse
 import okhttp3.MultipartBody
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -22,6 +24,7 @@ import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Streaming
 
 interface GraBotApi {
 
@@ -155,4 +158,17 @@ interface GraBotApi {
         @Query("limit") limit: Int? = null,
         @Query("afterId") afterId: String? = null
     ): Response<List<Booking>>
+
+    @GET("bookings/dashboard-stats")
+    suspend fun getDashboardStats(
+        @Query("filter") filter: String,
+        @Query("date") date: String // Pass as ISO String (e.g. "2026-01-02")
+    ): Response<DashboardResponse>
+
+    @Streaming // <--- Important for file downloads
+    @GET("managers/export-report")
+    suspend fun exportReport(
+        @Query("filter") filter: String,
+        @Query("date") date: Long // Send timestamp directly
+    ): Response<ResponseBody>
 }

@@ -23,25 +23,35 @@ data class Booking(
 )
 
 // Represents daily income and average distance
+// Represents the raw daily entries for charts
 data class DailyIncome(
-    val date: String,       // "YYYY-MM-DD"
-    val income: Double,     // total fare per day
-    val avgDistance: Double // average traveled distance
+    val date: String,          // "YYYY-MM-DD"
+    val income: Double,        // Total fare for that specific day
+    val totalDistance: Double  // Total distance driven that day (Updated from avgDistance)
 )
 
-// Represents top booking locations (hotspots)
+// Represents a specific location hotspot
 data class Hotspot(
     val id: String,
     val name: String?,
     val latitude: Double?,
     val longitude: Double?,
-    val count: Int          // number of bookings
+    val count: Int             // Number of bookings from this location
+)
+
+// Represents the aggregated data for a specific month
+data class MonthlyStat(
+    val month: String,         // "YYYY-MM" (e.g., "2026-01")
+    val monthName: String,     // "January 2026"
+    val totalIncome: Double,   // Total income for the whole month
+    val totalDistance: Double, // Total distance for the whole month
+    val hotspots: List<Hotspot> // Top 5 locations for this specific month
 )
 
 // Main API response
 data class IncomeAnalyticsResponse(
     val dailyData: List<DailyIncome>,
-    val hotspots: List<Hotspot>
+    val monthlyStats: List<MonthlyStat> // Replaced top-level 'hotspots' with monthly breakdown
 )
 
 data class Passenger (
@@ -75,6 +85,19 @@ data class Manager(
 
 )
 
+data class DashboardResponse(
+    val totalBookings: Int,
+    val totalRevenue: Double,
+    val avgPrice: Int,
+    val activeUsers: Int,
+    val cancellations: Int,
+    val trends: List<TrendItem>
+)
+
+data class TrendItem(
+    val label: String, // e.g., "Jan", "Feb"
+    val value: Int     // Total revenue or booking count for that month
+)
 
 data class LocationSearch(
     @SerializedName("placeId")

@@ -14,6 +14,7 @@ import com.example.grabot.model.Booking
 import com.example.grabot.model.Driver
 import com.example.grabot.model.Hotspot
 import com.example.grabot.model.DailyIncome
+import com.example.grabot.model.MonthlyStat
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +42,7 @@ data class AcceptedBookingListState(
 data class IncomeState(
     val isLoading: Boolean = false,
     val dailyData: List<DailyIncome> = emptyList(),
-    val hotspots: List<Hotspot> = emptyList()
+    val monthlyStats: List<MonthlyStat> = emptyList() // Replaced 'hotspots' with 'monthlyStats'
 )
 
 sealed class BookingState {
@@ -137,7 +138,6 @@ class DriverViewModel : ViewModel() {
     fun fetchIncome() {
         viewModelScope.launch {
             try {
-                // Set loading true
                 _incomeState.value = _incomeState.value.copy(isLoading = true)
 
                 val response = grabotApi.getIncome()
@@ -145,29 +145,28 @@ class DriverViewModel : ViewModel() {
                 if (response.isSuccessful) {
                     val body = response.body()
                     if (body != null) {
-                        // Update the state with dailyData and hotspots
+                        // --- FIX IS HERE ---
+                        // Use '?: emptyList()' to prevent the crash if body.monthlyStats is null
                         _incomeState.value = _incomeState.value.copy(
                             isLoading = false,
-                            dailyData = body.dailyData,
-                            hotspots = body.hotspots
+                            dailyData = body.dailyData ?: emptyList(),
+                            monthlyStats = body.monthlyStats ?: emptyList()
                         )
                     } else {
-                        // Handle empty body
                         _incomeState.value = _incomeState.value.copy(isLoading = false)
                         Log.e("DriverViewModel", "Empty response body")
                     }
                 } else {
-                    // Handle unauthorized
                     if (response.code() == 401 || response.code() == 403) {
                         GlobalVM.authViewModel.logout()
                     }
                     _incomeState.value = _incomeState.value.copy(isLoading = false)
-                    Log.e("DriverViewModel", "Error fetching bookings: ${response.message()}")
+                    Log.e("DriverViewModel", "Error: ${response.message()}")
                 }
 
             } catch (e: Exception) {
                 _incomeState.value = _incomeState.value.copy(isLoading = false)
-                Log.e("DriverViewModel", "Error fetching bookings: ${e.message}")
+                Log.e("DriverViewModel", "Exception: ${e.message}")
             }
         }
     }

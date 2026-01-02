@@ -1,6 +1,14 @@
 package com.example.grabot.ui.screen.admin
 
+import android.content.ActivityNotFoundException
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Environment
+import android.provider.MediaStore
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -11,7 +19,13 @@ import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.model.Booking
 import com.example.grabot.model.User // Ensure you have a User model
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.ResponseBody
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 // State for Booking Management
 data class AdminBookingListState(
@@ -40,6 +54,15 @@ sealed class AdminBookingState {
     data class Success(val booking: Booking) : AdminBookingState()
     data class Error(val message: String) : AdminBookingState()
 }
+
+data class DashboardStats(
+    val totalBookings: Int = 0,
+    val totalRevenue: Double = 0.0,
+    val avgPrice: Int = 0,
+    val activeUsers: Int = 0,
+    val cancellations: Int = 0,
+    val trends: List<Pair<String, Int>> = emptyList()
+)
 
 
 
@@ -229,5 +252,128 @@ class AdminViewModel : ViewModel() {
             userListState = userListState.copy(isLoading = false, isRefreshing = false, error = e.message)
         }
     }
+
+    var dashboardState by mutableStateOf(DashboardStats())
+        private set
+
+    fun fetchDashboardData(filter: String, timestamp: Long) {
+        val isoDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(timestamp))
+        viewModelScope.launch {
+            try {
+                val response = grabotApi.getDashboardStats(filter, isoDate)
+                if (response.isSuccessful) {
+                    val body = response.body()
+                    dashboardState = DashboardStats(
+                        totalBookings = body?.totalBookings ?: 0,
+                        totalRevenue = body?.totalRevenue ?: 0.0,
+                        avgPrice = body?.avgPrice ?: 0,
+                        activeUsers = body?.activeUsers ?: 0,
+                        cancellations = body?.cancellations ?: 0,
+                        trends = body?.trends?.map { it.label to it.value } ?: emptyList()
+                    )
+                }
+            } catch (e: Exception) {
+                Log.e("AdminVM", "Error: ${e.message}")
+            }
+        }
+    }
+
+    var isDownloading by mutableStateOf(false)
+        private set
+
+    fun downloadReport(context: Context, filter: String, timestamp: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            isDownloading = true
+            try {
+                // 1. Call API
+                val response = grabotApi.exportReport(filter, timestamp)
+
+                if (response.isSuccessful && response.body() != null) {
+
+                    // 2. Save File
+                    val fileName = "Report_${filter}_${System.currentTimeMillis()}.xlsx"
+                    val savedUri = saveFileToDownloads(context, response.body()!!, fileName)
+
+                    if (savedUri != null) {
+                        Log.d(TAG, "Excel file saved: $savedUri")
+
+                        // 3. Open File (Must switch to Main thread for UI actions)
+                        withContext(Dispatchers.Main) {
+                            openFile(context, savedUri)
+                        }
+                    } else {
+                        Log.e(TAG, "Failed to save file")
+                    }
+                } else {
+                    Log.e(TAG, "Download failed: ${response.code()}")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Download Exception: ${e.message}", e)
+            } finally {
+                isDownloading = false
+            }
+        }
+    }
+
+    // New helper function to open the file
+    private fun openFile(context: Context, uri: Uri) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                // Set the data and the specific Excel MIME type
+                setDataAndType(uri, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+                // Grant permission to the receiving app (Sheets/Excel) to read this file
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+                // Required if context is not an Activity context (good safety measure)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+
+            context.startActivity(intent)
+
+        } catch (e: ActivityNotFoundException) {
+            // Handle case where user has no app to open Excel files
+            Toast.makeText(context, "No app found to open Excel files", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun saveFileToDownloads(
+        context: Context,
+        body: ResponseBody,
+        fileName: String
+    ): Uri? { // Changed from Boolean to Uri?
+        return try {
+            val contentResolver = context.contentResolver
+
+            val finalFileName =
+                if (fileName.endsWith(".xlsx", ignoreCase = true)) fileName
+                else "$fileName.xlsx"
+
+            val contentValues = ContentValues().apply {
+                put(MediaStore.MediaColumns.DISPLAY_NAME, finalFileName)
+                put(MediaStore.MediaColumns.MIME_TYPE, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+            }
+
+            val uri = contentResolver.insert(
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                contentValues
+            )
+
+            uri?.let {
+                contentResolver.openOutputStream(it)?.use { outputStream ->
+                    body.byteStream().use { inputStream ->
+                        inputStream.copyTo(outputStream)
+                    }
+                }
+                uri // Return the Uri on success
+            }
+
+        } catch (e: Exception) {
+            Log.e(TAG, "File Write Error: ${e.message}", e)
+            null // Return null on failure
+        }
+    }
+
 
 }
