@@ -47,7 +47,8 @@ import com.example.grabot.ui.screen.auth.AuthViewModel
 @Composable
 fun AdminUserDetails(
     authViewModel: AuthViewModel,
-    navController: NavController
+    navController: NavController,
+//    userId: String
 ) {
     Scaffold(
         topBar = {
@@ -92,7 +93,7 @@ fun AdminUserDetails(
 
                 // Name (Highlight)
                 Text(
-                    text = "Muhammad Iman Afiq Bln Shahrul",
+                    text = "Muhammad Iman Afiq Bln Shahrul", // TODO: Impelement fetching user
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 )

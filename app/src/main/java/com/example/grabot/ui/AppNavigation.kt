@@ -254,10 +254,12 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 )
 
             }
-            composable("admin_user_details") {
+            composable("admin_user_details/{id}") {backStackEntry ->
+                val id = backStackEntry.arguments?.getString("id")
                 AdminUserDetails(
                     navController = navController,
-                    authViewModel = authViewModel
+                    authViewModel = authViewModel,
+//                    userId = id
                 )
             }
         }

@@ -45,7 +45,7 @@ fun LoginScreen(
     var password by remember { mutableStateOf("password123") }
     val authState = authViewModel.authState.observeAsState()
 
-
+// TODO: Branding LOGO
 
     Column(
         modifier = modifier

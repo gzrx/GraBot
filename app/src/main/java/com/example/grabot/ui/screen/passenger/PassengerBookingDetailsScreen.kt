@@ -34,7 +34,10 @@ import com.example.grabot.ui.screen.auth.AuthViewModel
 import kotlinx.coroutines.delay
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.border
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
 
 @SuppressLint("DefaultLocale")
 @Composable
@@ -208,11 +211,19 @@ fun PassengerBookingDetailsScreen(
                                 )
 
                                 Box(
+                                    contentAlignment = Alignment.BottomEnd,
                                     modifier = Modifier
                                         .size(65.dp)
                                         .clip(CircleShape)
-                                        .background(Color.LightGray)
-                                )
+                                        .border(1.dp, Color.Black, CircleShape)
+                                ) {
+                                    AsyncImage(
+                                        model = "https://128.199.120.76/${booking.driver!!.user!!.profileImageUrl}",
+                                        contentDescription = "Selected Image",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
                             }
                             Spacer(modifier = Modifier.width(12.dp))
 

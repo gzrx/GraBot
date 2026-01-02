@@ -215,7 +215,7 @@ fun DriverIncomeScreen(
                 Row(Modifier.fillMaxWidth()) {
                     SummaryInfoCard(
                         title = "Top Location",
-                        value = topHotspot?.name ?: "No Data",
+                        value = topHotspot?.name ?: "Kolej Pendeta Za'ba2", // TODO: Implement hotspot place fetching
                         icon = Icons.Default.LocationOn,
                         modifier = Modifier.weight(1f)
                     )
