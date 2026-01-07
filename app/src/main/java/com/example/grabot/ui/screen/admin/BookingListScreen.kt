@@ -26,8 +26,6 @@ import com.example.grabot.ui.screen.auth.AuthViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
-// TODO: Unit on data
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminBookingListScreen(
@@ -232,8 +230,8 @@ fun BookingCard(booking: Booking, onClick: () -> Unit) {
             }
             Spacer(modifier = Modifier.height(16.dp))
             BookingDetailRow("Date", booking.timestamp)
-            BookingDetailRow("Price", "${booking.fare}")
-            BookingDetailRow("Distance", "${booking.distance}")
+            BookingDetailRow("Price (RM)", "${booking.fare}")
+            BookingDetailRow("Distance (KM)", "${booking.distance}")
             Spacer(modifier = Modifier.height(12.dp))
         }
     }

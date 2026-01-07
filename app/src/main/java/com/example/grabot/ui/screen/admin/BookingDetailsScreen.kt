@@ -89,8 +89,8 @@ fun AdminBookingDetailsScreen(
 
                         // Data rows mapping from the real booking object
                         BookingDetailItem("Date Time", booking.timestamp ?: "N/A")
-                        BookingDetailItem("Price", "RM${booking.fare}")
-                        BookingDetailItem("Distance", "${booking.distance} km")
+                        BookingDetailItem("Price (RM)", "RM${booking.fare}")
+                        BookingDetailItem("Distance (KM)", "${booking.distance} km")
                         BookingDetailItem("Passenger Count", "${booking.passengerCount}")
                         BookingDetailItem("Passenger ID", booking.passengerUsername ?: "N/A")
                         BookingDetailItem("Pickup Location", booking.fromLocation?.name ?: "Unknown")
