@@ -4,13 +4,11 @@ import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
-import android.os.Build
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.ActivityCompat
@@ -56,10 +54,10 @@ class LocationTrackingService : Service() {
             override fun run() {
                 fetchActiveBookings()
             }
-        }, 0, 15000) // Fetch every 60 seconds // TODO: Fix delay
+        }, 0, 5000) // Fetch every 60 seconds // TODO: Fix delay
     }
 
-    private fun fetchActiveBookings() {
+    fun fetchActiveBookings() {
         Log.d(TAG, "fetchActiveBookings: Fetching active bookings...")
         CoroutineScope(Dispatchers.IO).launch {
             try {

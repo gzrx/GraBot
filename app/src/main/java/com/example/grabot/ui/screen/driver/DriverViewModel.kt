@@ -12,7 +12,6 @@ import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
 import com.example.grabot.model.Booking
 import com.example.grabot.model.Driver
-import com.example.grabot.model.Hotspot
 import com.example.grabot.model.DailyIncome
 import com.example.grabot.model.MonthlyStat
 import com.google.gson.Gson
@@ -68,7 +67,13 @@ class DriverViewModel : ViewModel() {
 
     val driverUpdateState = MutableLiveData<DriverUpdateState>(DriverUpdateState.Idle)
 
-    fun updateDriverDetails(driverId: String, model: String, plate: String, color: String) {
+    fun updateDriverDetails(
+        driverId: String,
+        model: String,
+        plate: String,
+        color: String,
+        carBrand: String
+    ) {
         driverUpdateState.value = DriverUpdateState.Loading
 
         viewModelScope.launch {
@@ -76,7 +81,8 @@ class DriverViewModel : ViewModel() {
                 val updateBody = mapOf(
                     "model" to model,
                     "platNumber" to plate,
-                    "carColor" to color
+                    "carColor" to color,
+                    "carBrand" to carBrand
                 )
 
                 val response = grabotApi.updateDriverDetails(driverId, updateBody)
@@ -149,8 +155,8 @@ class DriverViewModel : ViewModel() {
                         // Use '?: emptyList()' to prevent the crash if body.monthlyStats is null
                         _incomeState.value = _incomeState.value.copy(
                             isLoading = false,
-                            dailyData = body.dailyData ?: emptyList(),
-                            monthlyStats = body.monthlyStats ?: emptyList()
+                            dailyData = body.dailyData,
+                            monthlyStats = body.monthlyStats
                         )
                     } else {
                         _incomeState.value = _incomeState.value.copy(isLoading = false)

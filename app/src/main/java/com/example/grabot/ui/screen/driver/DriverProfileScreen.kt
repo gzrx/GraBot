@@ -45,6 +45,7 @@ fun DriverProfileScreen(
     var isEmailEditable by remember { mutableStateOf(false) }
     var isPhoneEditable by remember { mutableStateOf(false) }
     var isCarBrandEditable by remember { mutableStateOf(false) }
+    var isCarModelEditable by remember { mutableStateOf(false) }
     var isNumberPlateEditable by remember { mutableStateOf(false) }
     var isCarColorEditable by remember { mutableStateOf(false) }
 
@@ -53,6 +54,7 @@ fun DriverProfileScreen(
     var phone by remember { mutableStateOf(user.phone) }
 
     var carModel by remember { mutableStateOf(user.driver?.model ?: "") }
+    var carBrand by remember { mutableStateOf(user.driver?.carBrand ?: "") }
     var numberPlate by remember { mutableStateOf(user.driver?.platNumber ?: "") }
     var carColor by remember { mutableStateOf(user.driver?.carColor ?: "") }
 
@@ -152,9 +154,20 @@ fun DriverProfileScreen(
         Divider(color = Color.LightGray, thickness = 1.dp)
 
         EditableRow(
-            value = carModel,
+            value = carBrand,
             isEditable = isCarBrandEditable,
             onEditClick = { isCarBrandEditable = !isCarBrandEditable },
+            onValueChange = { carBrand = it },
+            isEditing = isEditing,
+            label = "Car Model"
+        )
+
+        Divider(color = Color.LightGray, thickness = 1.dp)
+
+        EditableRow(
+            value = carModel,
+            isEditable = isCarModelEditable,
+            onEditClick = { isCarModelEditable = !isCarModelEditable },
             onValueChange = { carModel = it },
             isEditing = isEditing,
             label = "Car Model"
@@ -191,12 +204,14 @@ fun DriverProfileScreen(
                     isEmailEditable = false
                     isPhoneEditable = false
                     isCarBrandEditable = false
+                    isCarModelEditable = false
                     isNumberPlateEditable = false
                     isCarColorEditable = false
 
                     driverViewModel.updateDriverDetails(
                         driverId = user.username,
                         model = carModel,
+                        carBrand = carBrand,
                         plate = numberPlate,
                         color = carColor
                     )

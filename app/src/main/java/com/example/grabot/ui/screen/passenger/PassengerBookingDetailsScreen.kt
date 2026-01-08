@@ -32,11 +32,8 @@ import com.example.grabot.ui.composables.LocationField
 import com.example.grabot.ui.composables.OsmMapView
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import kotlinx.coroutines.delay
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.border
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 
 @SuppressLint("DefaultLocale")
@@ -48,7 +45,6 @@ fun PassengerBookingDetailsScreen(
     passengerViewModel: PassengerViewModel,
     bookingId: String?
 ) {
-    val context = LocalContext.current
     LaunchedEffect(Unit) {
 
         while (true) {
@@ -246,12 +242,6 @@ fun PassengerBookingDetailsScreen(
                                 Spacer(modifier = Modifier.height(2.dp))
 
                                 Text(
-                                    "April 3, 2022 | 08:00 AM",
-                                    fontSize = 12.sp,
-                                    color = Color.Gray
-                                )
-
-                                Text(
                                     "Tel: ${booking.driver?.user?.phone}",
                                     fontSize = 12.sp,
                                     color = Color.Gray
@@ -318,11 +308,19 @@ fun PassengerBookingDetailsScreen(
                                 )
 
                                 Box(
+                                    contentAlignment = Alignment.BottomEnd,
                                     modifier = Modifier
                                         .size(65.dp)
                                         .clip(CircleShape)
-                                        .background(Color.LightGray)
-                                )
+                                        .border(1.dp, Color.Black, CircleShape)
+                                ) {
+                                    AsyncImage(
+                                        model = "https://128.199.120.76/${booking.driver!!.user!!.profileImageUrl}",
+                                        contentDescription = "Selected Image",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
                             }
                             Spacer(modifier = Modifier.width(12.dp))
 
@@ -343,12 +341,6 @@ fun PassengerBookingDetailsScreen(
                                 )
 
                                 Spacer(modifier = Modifier.height(2.dp))
-
-                                Text(
-                                    "April 3, 2022 | 08:00 AM",
-                                    fontSize = 12.sp,
-                                    color = Color.Gray
-                                )
 
                                 Text(
                                     "Tel: ${booking.driver?.user?.phone}",
