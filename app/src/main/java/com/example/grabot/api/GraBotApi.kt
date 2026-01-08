@@ -151,6 +151,11 @@ interface GraBotApi {
         @Query("userRole") userRole: String? = null,
     ): Response<List<User>>
 
+    @GET("users/{userId}")
+    suspend fun getUser(
+        @Path("userId") userId: String
+    ): Response<User>
+
     @GET("bookings")
     suspend fun getAllBookings(
         @Query("status") status: String? = null,

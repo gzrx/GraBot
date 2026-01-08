@@ -1,10 +1,13 @@
 package com.example.grabot.ui.screen.driver
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -28,9 +31,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.grabot.model.Hotspot
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import java.time.YearMonth
 import java.time.format.TextStyle
@@ -77,7 +82,8 @@ fun DriverIncomeScreen(
             ?.map { apiIncome ->
                 UIDailyIncome(
                     day = apiIncome.date.substring(8, 10).toInt(),
-                    income = apiIncome.income
+                    income = apiIncome.income,
+                    totalBookings = apiIncome.totalBookings
                 )
             } ?: emptyList()
     }
@@ -88,10 +94,11 @@ fun DriverIncomeScreen(
         incomeState?.monthlyStats?.find { it.month == currentMonthKey }
     }
 
-    val hotspots = currentMonthStat?.hotspots ?: emptyList()
+
     val maxIncome = dailyIncomeWithDay.maxOfOrNull { it.income }?.takeIf { it > 0 } ?: 100.0
     val totalMonthlyIncome = currentMonthStat?.totalIncome ?: 0.0
     val totalKm = currentMonthStat?.totalDistance ?: 0.0
+    val hotspots = currentMonthStat?.topLocations ?: emptyList()
 
     // --- MAIN CONTENT ---
     Column(
@@ -111,7 +118,12 @@ fun DriverIncomeScreen(
         )
 
         if (isLoading) {
-            Box(modifier = Modifier.fillMaxWidth().height(400.dp), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(400.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 CircularProgressIndicator(color = BrandGreen)
             }
         } else {
@@ -130,7 +142,8 @@ fun DriverIncomeScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 items(monthList) { yearMonth ->
-                    val isSelected = selectedMonth == yearMonth.monthValue && selectedYear == yearMonth.year
+                    val isSelected =
+                        selectedMonth == yearMonth.monthValue && selectedYear == yearMonth.year
                     MonthSelectorCard(
                         yearMonth = yearMonth,
                         isSelected = isSelected,
@@ -143,16 +156,27 @@ fun DriverIncomeScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
             // -------------------------------
             // 2. Chart Section
             // -------------------------------
-            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            var selectedIndex by remember { mutableIntStateOf(0) }
+            val options = listOf("Fare", "Total Booking")
+
+            // Dynamically calculate the max value based on the selection to keep the chart scale relevant
+            val maxVal = remember(selectedIndex, dailyIncomeWithDay) {
+                val max = if (selectedIndex == 0) {
+                    dailyIncomeWithDay.maxOfOrNull { it.income } ?: 1.0
+                } else {
+                    dailyIncomeWithDay.maxOfOrNull { it.totalBookings }?.toDouble() ?: 1.0
+                }
+                if (max == 0.0) 1.0 else max // Avoid division by zero
+            }
+
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Bottom
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = "Daily Breakdown",
@@ -160,12 +184,35 @@ fun DriverIncomeScreen(
                         fontWeight = FontWeight.Bold,
                         color = TextDark
                     )
-                    Text(
-                        text = "Total: RM ${String.format("%.2f", totalMonthlyIncome)}",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = BrandGreen
-                    )
+
+                    // Switcher / Toggle
+                    Row(
+                        modifier = Modifier
+                            .height(36.dp)
+                            .width(200.dp)
+                            .background(Color(0xFFE5E5E5), RoundedCornerShape(8.dp))
+                            .padding(2.dp)
+                    ) {
+                        options.forEachIndexed { index, label ->
+                            val isSelected = selectedIndex == index
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(if (isSelected) Color.White else Color.Transparent)
+                                    .clickable { selectedIndex = index },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = label,
+                                    fontSize = 11.sp,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (isSelected) Color.Black else Color.Gray
+                                )
+                            }
+                        }
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -178,24 +225,13 @@ fun DriverIncomeScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         if (dailyIncomeWithDay.isEmpty()) {
-                            Box(
-                                modifier = Modifier.fillMaxWidth().height(200.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Icon(Icons.Default.Refresh, contentDescription = null, tint = Color.LightGray)
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Text("No earnings data for this month", color = Color.Gray)
-                                }
-                            }
+                            EmptyStateView()
                         } else {
-                            DailyIncomeBarChart(dailyIncomeWithDay, maxIncome)
+                            DailyIncomeBarChart(dailyIncomeWithDay, maxVal, selectedIndex)
                         }
                     }
                 }
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
 
             // -------------------------------
             // 3. Summary Section
@@ -212,19 +248,27 @@ fun DriverIncomeScreen(
                 // Extract Top Hotspot
                 val topHotspot = hotspots.firstOrNull()
 
-                Row(Modifier.fillMaxWidth()) {
-                    SummaryInfoCard(
-                        title = "Top Location",
-                        value = topHotspot?.name ?: "Kolej Pendeta Za'ba2", // TODO: Implement hotspot place fetching
-                        icon = Icons.Default.LocationOn,
-                        modifier = Modifier.weight(1f)
-                    )
+                TopLocationCard(
+                    hotspots = hotspots,
+                    icon = Icons.Default.LocationOn,
+                    modifier = Modifier.fillMaxWidth()
+                )
 
-                    Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.heightIn(12.dp))
 
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                ){
                     SummaryInfoCard(
                         title = "Total Distance",
                         value = "${String.format("%.1f", totalKm)} km",
+                        icon = Icons.Default.Info,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.widthIn(12.dp))
+                    SummaryInfoCard(
+                        title = "Total Booking",
+                        value = "${currentMonthStat?.totalBookings ?: 0}",
                         icon = Icons.Default.Info,
                         modifier = Modifier.weight(1f)
                     )
@@ -235,6 +279,7 @@ fun DriverIncomeScreen(
         }
     }
 }
+
 @Composable
 fun MonthSelectorCard(
     yearMonth: YearMonth,
@@ -283,7 +328,8 @@ fun MonthSelectorCard(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = yearMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault()).uppercase(),
+                text = yearMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())
+                    .uppercase(),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 color = if (isSelected) Color.White.copy(alpha = 0.9f) else TextGray
@@ -296,6 +342,7 @@ fun MonthSelectorCard(
                     fontWeight = FontWeight.Bold,
                     color = contentColor
                 )
+
                 Text(
                     text = "${yearMonth.year}",
                     fontSize = 12.sp,
@@ -307,12 +354,17 @@ fun MonthSelectorCard(
 }
 
 @Composable
-fun DailyIncomeBarChart(dailyIncome: List<UIDailyIncome>, maxIncome: Double) {
+fun DailyIncomeBarChart(
+    dailyIncome: List<UIDailyIncome>,
+    maxVal: Double,
+    selectedIndex: Int
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(250.dp)
     ) {
+        // Background Grid Lines
         Canvas(modifier = Modifier.matchParentSize()) {
             val rowCount = 5
             val rowHeight = size.height / rowCount
@@ -334,10 +386,19 @@ fun DailyIncomeBarChart(dailyIncome: List<UIDailyIncome>, maxIncome: Double) {
                 .fillMaxSize()
                 .padding(top = 10.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(horizontal = 16.dp)
+            contentPadding = PaddingValues(horizontal = 8.dp)
         ) {
-            items(dailyIncome) { income ->
-                val barHeightFraction = (income.income / maxIncome).toFloat().coerceIn(0.02f, 1f)
+            items(dailyIncome) { data ->
+                // Choose value based on index
+                val displayValue = if (selectedIndex == 0) data.income else data.totalBookings.toDouble()
+
+                // Animate the bar height change for a smooth transition
+                val animatedHeightFraction by animateFloatAsState(
+                    targetValue = (displayValue / maxVal).toFloat().coerceIn(0.05f, 1f),
+                    animationSpec = tween(durationMillis = 500),
+                    label = "BarHeight"
+                )
+
                 Column(
                     modifier = Modifier.fillMaxHeight(),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -345,31 +406,40 @@ fun DailyIncomeBarChart(dailyIncome: List<UIDailyIncome>, maxIncome: Double) {
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .width(28.dp),
+                            .width(32.dp),
                         contentAlignment = Alignment.BottomCenter
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            if (barHeightFraction > 0.15f) {
-                                Text(
-                                    text = "${income.income.toInt()}",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = TextGray
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                            }
+                            Text(
+                                text = if (selectedIndex == 0) "RM${displayValue.toInt()}" else "${displayValue.toInt()}",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextGray,
+                                softWrap = false, // Prevents wrapping to a new line
+                                modifier = Modifier
+                                    .wrapContentWidth(unbounded = true, align = Alignment.CenterHorizontally) // Allows overflow
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+
                             Box(
                                 modifier = Modifier
-                                    .fillMaxHeight(barHeightFraction)
+                                    .fillMaxHeight(animatedHeightFraction)
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
-                                    .background(Brush.verticalGradient(colors = listOf(BrandGreen, BrandGreen.copy(alpha = 0.7f))))
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors = listOf(
+                                                BrandGreen,
+                                                BrandGreen
+                                            )
+                                        )
+                                    )
                             )
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = income.day.toString(),
+                        text = data.day.toString(),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = TextDark
@@ -381,7 +451,70 @@ fun DailyIncomeBarChart(dailyIncome: List<UIDailyIncome>, maxIncome: Double) {
 }
 
 @Composable
-fun SummaryInfoCard(title: String, value: String, icon: ImageVector, modifier: Modifier = Modifier) {
+fun EmptyStateView() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(200.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Default.Refresh, contentDescription = null, tint = Color.LightGray)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text("No data for this month", color = Color.Gray)
+        }
+    }
+}
+
+@Composable
+fun SummaryInfoCard(
+    title: String,
+    value: String,
+    icon: ImageVector,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(1.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .padding(start = 16.dp)
+                    .size(36.dp)
+                    .background(BrandGreenLight, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = BrandGreen,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.Center
+        ) {
+                Text(title, fontSize = 12.sp, color = TextGray)
+                Text(
+                    value,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextDark
+                )
+
+
+        }}
+    }
+}
+
+@Composable
+fun TopLocationCard(hotspots: List<Hotspot>, icon: ImageVector, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
@@ -393,14 +526,63 @@ fun SummaryInfoCard(title: String, value: String, icon: ImageVector, modifier: M
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Box(
-                modifier = Modifier.size(36.dp).background(BrandGreenLight, CircleShape),
+                modifier = Modifier
+                    .size(36.dp)
+                    .background(BrandGreenLight, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = BrandGreen, modifier = Modifier.size(20.dp))
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = BrandGreen,
+                    modifier = Modifier.size(20.dp)
+                )
             }
             Column {
-                Text(title, fontSize = 12.sp, color = TextGray)
-                Text(value, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextDark)
+                Text("Top Pickup Location", fontSize = 12.sp, color = TextGray)
+
+                // First Hotspot (Index 0)
+                hotspots.getOrNull(0)?.let { hotspot ->
+                    Text(
+                        text = hotspot.name,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextDark,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                } ?: run {
+                    Text(
+                        text = "...",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextDark,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                hotspots.getOrNull(1)?.let { hotspot ->
+                    Text(
+                        text = hotspot.name,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextDark,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                hotspots.getOrNull(2)?.let { hotspot ->
+                    Text(
+                        text = hotspot.name,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextDark,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
@@ -411,16 +593,8 @@ fun SummaryInfoCard(title: String, value: String, icon: ImageVector, modifier: M
 // =========================================================================
 
 
-
-data class Hotspot(
-    val id: String,
-    val name: String?,
-    val latitude: Double?,
-    val longitude: Double?,
-    val count: Int
-)
-
 data class UIDailyIncome(
     val day: Int,
+    val totalBookings: Int,
     val income: Double
 )

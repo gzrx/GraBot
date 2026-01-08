@@ -48,6 +48,22 @@ data class UserListState(
     val lastCursor: String? = null
 )
 
+data class UserState(
+    val user: User = User(
+        username = "iman",
+        name = "Muhammad Iman Afiq Bin Shahrul",
+        email = "iman@test.com",
+        userRole = "DRIVER",
+        phone = "019-1234567",
+        createdAt = "2025-11-01",
+        profileImageUrl = "photos/f612d1cc-6894-4e7d-a722-f0ad1d0bff71.png",
+        driver = null,
+        manager = null
+    ),
+    val isLoading: Boolean = false,
+    val error: String? = null
+)
+
 sealed class AdminBookingState {
     data object Idle : AdminBookingState()
     data object Loading : AdminBookingState()
@@ -77,6 +93,10 @@ class AdminViewModel : ViewModel() {
     // State for observing users in the Admin UI
     var userListState by mutableStateOf(UserListState())
         private set
+
+    var userState by mutableStateOf(UserState())
+        private set
+
     private val TAG = "AdminViewModel"
 
     /**
@@ -250,6 +270,26 @@ class AdminViewModel : ViewModel() {
             }
         } catch (e: Exception) {
             userListState = userListState.copy(isLoading = false, isRefreshing = false, error = e.message)
+        }
+    }
+
+    suspend fun fetchUser(userId: String){
+        try {
+
+            val response = grabotApi.getUser(userId)
+
+            if (response.isSuccessful) {
+                val user = response.body()
+
+                if (user != null) {
+                    userState = userState.copy(user = user)
+                }
+            } else {
+                handleAuthError(response.code())
+
+            }
+        } catch (e: Exception) {
+            userState = userState.copy(error = e.message)
         }
     }
 

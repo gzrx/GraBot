@@ -87,7 +87,7 @@ fun AdminUserListScreen(
                 trailingIcon = { Icon(Icons.Default.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp)) }
             )
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                listOf("Type", "DRIVER", "PASSENGER").forEach { role ->
+                listOf("Type", "DRIVER", "PASSENGER", "MANAGER").forEach { role ->
                     DropdownMenuItem(text = { Text(role) }, onClick = {
                         selectedRole = role
                         expanded = false

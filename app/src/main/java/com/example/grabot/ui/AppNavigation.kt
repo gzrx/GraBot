@@ -259,7 +259,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 AdminUserDetails(
                     navController = navController,
                     authViewModel = authViewModel,
-//                    userId = id
+                    adminViewModel = adminViewModel,
+                    userId = id ?: "user_001"
                 )
             }
         }

@@ -27,15 +27,14 @@ data class Booking(
 data class DailyIncome(
     val date: String,          // "YYYY-MM-DD"
     val income: Double,        // Total fare for that specific day
+    val totalBookings: Int,
     val totalDistance: Double  // Total distance driven that day (Updated from avgDistance)
 )
 
 // Represents a specific location hotspot
 data class Hotspot(
     val id: String,
-    val name: String?,
-    val latitude: Double?,
-    val longitude: Double?,
+    val name: String,
     val count: Int             // Number of bookings from this location
 )
 
@@ -45,7 +44,8 @@ data class MonthlyStat(
     val monthName: String,     // "January 2026"
     val totalIncome: Double,   // Total income for the whole month
     val totalDistance: Double, // Total distance for the whole month
-    val hotspots: List<Hotspot> // Top 5 locations for this specific month
+    val totalBookings: Int,
+    val topLocations: List<Hotspot> // Top 5 locations for this specific month
 )
 
 // Main API response
