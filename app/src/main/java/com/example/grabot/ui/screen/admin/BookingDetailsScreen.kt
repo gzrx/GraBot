@@ -114,20 +114,6 @@ fun AdminBookingDetailsScreen(
                         BookingDetailItem("Destination", booking.toLocation?.name ?: "Unknown")
                         BookingDetailItem("Status", booking.status)
                         BookingDetailItem("Driver ID", booking.driverUsername ?: "Not Assigned")
-
-
-                        Spacer(modifier = Modifier.height(24.dp))
-
-                        Button(
-                            onClick = { /* Implement deleteBooking(bookId) in VM */ },
-                            modifier = Modifier
-                                .align(Alignment.End)
-                                .width(120.dp),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
-                        ) {
-                            Text("Delete", color = Color.White)
-                        }
                     }
                 }
                 else -> {}
