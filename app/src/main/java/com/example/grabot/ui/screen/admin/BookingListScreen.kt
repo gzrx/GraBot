@@ -257,8 +257,8 @@ fun BookingCard(booking: Booking, onClick: () -> Unit) {
             }
             Spacer(modifier = Modifier.height(16.dp))
             BookingDetailRow("Date", booking.timestamp)
-            BookingDetailRow("Price (RM)", "${booking.fare}")
-            BookingDetailRow("Distance (KM)", "${booking.distance}")
+            BookingDetailRow("Price", "RM ${booking.fare}")
+            BookingDetailRow("Distance", "${booking.distance} km")
             Spacer(modifier = Modifier.height(12.dp))
         }
     }
