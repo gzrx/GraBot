@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.grabot.model.Booking
 import com.example.grabot.ui.screen.auth.AuthViewModel
+import com.example.grabot.utils.parseTime
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -256,7 +257,7 @@ fun BookingCard(booking: Booking, onClick: () -> Unit) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.Gray)
             }
             Spacer(modifier = Modifier.height(16.dp))
-            BookingDetailRow("Date", booking.timestamp)
+            BookingDetailRow("Date", parseTime(booking.timestamp))
             BookingDetailRow("Price", "RM ${booking.fare}")
             BookingDetailRow("Distance", "${booking.distance} km")
             Spacer(modifier = Modifier.height(12.dp))

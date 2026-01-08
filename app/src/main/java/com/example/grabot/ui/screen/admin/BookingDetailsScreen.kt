@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.grabot.ui.screen.auth.AuthViewModel
+import com.example.grabot.utils.parseTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -104,7 +105,7 @@ fun AdminBookingDetailsScreen(
                         )
 
                         // Data rows mapping from the real booking object
-                        BookingDetailItem("Date Time", booking.timestamp ?: "N/A")
+                        BookingDetailItem("Date Time", parseTime(booking.timestamp) ?: "N/A")
                         BookingDetailItem("Price", "RM ${booking.fare}")
                         BookingDetailItem("Distance", "${booking.distance} km")
                         BookingDetailItem("Passenger Count", "${booking.passengerCount}")
