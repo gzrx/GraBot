@@ -48,7 +48,7 @@ fun AdminDashboardScreen(
     adminViewModel: AdminViewModel = viewModel()
 ) {
 // Replacement State
-    var selectedFilter by remember { mutableStateOf("Year") }
+    var selectedFilter by remember { mutableStateOf("Month") }
     var selectedDate by remember { mutableStateOf(System.currentTimeMillis()) }
 
     val context = LocalContext.current
@@ -60,8 +60,6 @@ fun AdminDashboardScreen(
     }
 
     var showPicker by remember { mutableStateOf(false) }
-    var tempYear by remember { mutableIntStateOf(2024) }
-    var tempMonth by remember { mutableIntStateOf(0) }
 
     if (showPicker) {
         val calendar = Calendar.getInstance().apply { timeInMillis = selectedDate }

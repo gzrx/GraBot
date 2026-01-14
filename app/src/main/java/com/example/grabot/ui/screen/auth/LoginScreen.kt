@@ -101,7 +101,7 @@ fun LoginScreen(
                 )
 
                 Text(
-                    text = "Campus Delivery Made Easy",
+                    text = "Campus E-Hailing Made Easy",
                     fontSize = 15.sp,
                     color = subtitleColor
                 )
