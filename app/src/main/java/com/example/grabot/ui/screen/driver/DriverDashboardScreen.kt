@@ -51,8 +51,8 @@ import com.example.grabot.ui.composables.NumberInput
 import com.example.grabot.ui.composables.PrefixTransformation
 import com.example.grabot.ui.composables.SingleChoiceSegmentedButtons
 import com.example.grabot.ui.composables.SuffixTransformation
+import com.example.grabot.ui.composables.TopDashboardBar
 import com.example.grabot.ui.screen.auth.AuthViewModel
-import com.example.grabot.ui.screen.passenger.TopDashboardBar
 import com.example.grabot.utils.getElapsedTime
 import kotlinx.coroutines.delay
 

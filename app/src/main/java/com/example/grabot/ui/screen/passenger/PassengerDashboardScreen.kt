@@ -1,8 +1,6 @@
 package com.example.grabot.ui.screen.passenger
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,13 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.grabot.ui.composables.RideRow
+import com.example.grabot.ui.composables.TopDashboardBar
 import com.example.grabot.ui.screen.auth.AuthViewModel
 
 @Composable
@@ -141,32 +137,3 @@ fun PassengerDashboardScreen(
     }
 }
 
-@Composable
-fun TopDashboardBar(
-    onLogout: () -> Unit
-){
-    Row(
-        verticalAlignment = Alignment.CenterVertically
-    ){
-        Text(
-            text = "GraBot",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Spacer(modifier= Modifier.weight(1f))
-        Button(
-            onClick = onLogout,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.White
-            ),
-            border = BorderStroke(1.dp, Color.Black),
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                contentDescription = "Logout",
-                tint = Color.Black
-            )
-        }
-    }
-
-}

@@ -1,5 +1,5 @@
 package com.example.grabot.ui.screen.auth
-import com.example.grabot.ui.components.WaveBackground
+import com.example.grabot.ui.composables.WaveBackground
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
