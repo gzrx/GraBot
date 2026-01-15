@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material3.*
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
@@ -76,7 +77,7 @@ fun DriverProfileScreen(
             modifier = Modifier.padding(top = 16.dp, bottom = 12.dp)
         )
 
-        Divider(color = Color.LightGray, thickness = 3.dp)
+        HorizontalDivider(color = Color.LightGray, thickness = 3.dp)
         Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = user.name,
@@ -127,7 +128,7 @@ fun DriverProfileScreen(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        Divider(color = Color.LightGray, thickness = 1.dp)
+        HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
 
         EditableRow(
             value = email,
@@ -139,7 +140,7 @@ fun DriverProfileScreen(
             label = "Email"
         )
 
-        Divider(color = Color.LightGray, thickness = 1.dp)
+        HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
 
         EditableRow(
             value = phone,
@@ -151,7 +152,7 @@ fun DriverProfileScreen(
             label = "Phone"
         )
 
-        Divider(color = Color.LightGray, thickness = 1.dp)
+        HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
 
         EditableRow(
             value = carBrand,
@@ -162,7 +163,7 @@ fun DriverProfileScreen(
             label = "Car Model"
         )
 
-        Divider(color = Color.LightGray, thickness = 1.dp)
+        HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
 
         EditableRow(
             value = carModel,
@@ -173,7 +174,7 @@ fun DriverProfileScreen(
             label = "Car Model"
         )
 
-        Divider(color = Color.LightGray, thickness = 1.dp)
+        HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
 
         EditableRow(
             value = numberPlate,
@@ -184,7 +185,7 @@ fun DriverProfileScreen(
             label = "Number Plate"
         )
 
-        Divider(color = Color.LightGray, thickness = 1.dp)
+        HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
 
         EditableRow(
             value = carColor,
@@ -195,7 +196,7 @@ fun DriverProfileScreen(
             label = "Car Color"
         )
 
-        Divider(color = Color.LightGray, thickness = 1.dp)
+        HorizontalDivider(color = Color.LightGray, thickness = 1.dp)
         Spacer(modifier = Modifier.weight(1f))
 
         Button(
