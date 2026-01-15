@@ -25,6 +25,7 @@ import com.example.grabot.ui.screen.auth.AuthState
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.ui.screen.auth.AuthViewModelFactory
 import com.example.grabot.ui.screen.auth.LoginScreen
+import com.example.grabot.ui.screen.auth.RecoveryScreen
 import com.example.grabot.ui.screen.auth.SignUpScreen
 import com.example.grabot.ui.screen.auth.UserRepository
 import com.example.grabot.ui.screen.driver.DriverAcceptedBookingView
@@ -134,6 +135,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 navController = navController,
                 modifier = modifier,
                 authViewModel = authViewModel
+            )
+        }
+
+        composable("recovery") {
+            RecoveryScreen(
+                modifier = modifier,
+                authViewModel = authViewModel,
+                navController = navController,
             )
         }
 

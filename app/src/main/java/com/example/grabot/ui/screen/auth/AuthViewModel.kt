@@ -11,11 +11,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.grabot.GlobalVM
 import com.example.grabot.api.RetrofitInstance
+import com.example.grabot.model.RecoveryRequest
 import com.example.grabot.model.User
 import com.example.grabot.ui.imageUpload.getPartFromUri
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import kotlinx.coroutines.launch
+import org.json.JSONObject
+import java.io.IOException
 import kotlin.text.ifEmpty
 
 
@@ -26,12 +29,21 @@ sealed class UpdateUserState {
     data class Error(val message: String) : UpdateUserState()
 }
 
+sealed class RecoveryState {
+    data object Idle : RecoveryState()
+    data object Loading : RecoveryState()
+    data object Success : RecoveryState()
+    data class Error(val message: String) : RecoveryState()
+}
+
+
 class AuthViewModel(private val repo: UserRepository) : ViewModel() {
 
     private val grabotApi = RetrofitInstance.grabotApi
 
     private val _authState = MutableLiveData<AuthState>()
     val authState: LiveData<AuthState> = _authState
+
 
 
     init {
@@ -212,6 +224,60 @@ class AuthViewModel(private val repo: UserRepository) : ViewModel() {
         }
         return null
     }
+
+    val recoveryState = MutableLiveData<RecoveryState>(RecoveryState.Idle)
+
+    fun sendRecoveryEmail(usernameOrEmail: String) {
+
+        Log.i("Recovery", "sendRecoveryEmail start $usernameOrEmail")
+
+        if (usernameOrEmail.isBlank()) {
+            recoveryState.value = RecoveryState.Error("Please enter username or email.")
+            return
+        }
+
+        recoveryState.value = RecoveryState.Loading
+
+        viewModelScope.launch {
+            try {
+                Log.i("Recovery", "sendRecoveryEmail api")
+
+                val response = grabotApi.sendRecoveryEmail(
+                    RecoveryRequest(usernameOrEmail)
+                )
+
+                if (response.isSuccessful) {
+                    Log.i("Recovery", "sendRecoveryEmail success")
+                    recoveryState.value = RecoveryState.Success
+                } else {
+                    val errorMessage = try {
+                        response.errorBody()
+                            ?.string()
+                            ?.let { JSONObject(it).optString("message") }
+                            ?: "Unknown error"
+                    } catch (e: Exception) {
+                        "Unknown error"
+                    }
+
+                    Log.i("Recovery", "sendRecoveryEmail error $errorMessage")
+                    recoveryState.value = RecoveryState.Error(errorMessage)
+                }
+
+            } catch (e: IOException) {
+                // Network / timeout errors
+                Log.e("Recovery", "Network error", e)
+                recoveryState.value =
+                    RecoveryState.Error("Network error. Please try again.")
+
+            } catch (e: Exception) {
+                // Anything else
+                Log.e("Recovery", "Unexpected error", e)
+                recoveryState.value =
+                    RecoveryState.Error("Unexpected error occurred.")
+            }
+        }
+    }
+
 
 }
 

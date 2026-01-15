@@ -186,5 +186,12 @@ fun LoginScreen(
                 )
             }
         }
+
+        TextButton(onClick = { navController.navigate("recovery") }) {
+            Text(
+                text = "Help, I can't login",
+                color = subtitleColor
+            )
+        }
     }}
 }

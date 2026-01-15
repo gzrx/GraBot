@@ -7,11 +7,12 @@ import com.example.grabot.model.DashboardResponse
 import com.example.grabot.model.IncomeAnalyticsResponse
 import com.example.grabot.model.Location
 import com.example.grabot.model.LocationSearch
+import com.example.grabot.model.RecoveryRequest
 import com.example.grabot.model.User
-import com.example.grabot.ui.screen.auth.ApiBookingResponse
-import com.example.grabot.ui.screen.auth.ApiUserResponse
 import com.example.grabot.ui.imageUpload.UploadResponse
+import com.example.grabot.ui.screen.auth.ApiBookingResponse
 import com.example.grabot.ui.screen.auth.ApiDriverResponse
+import com.example.grabot.ui.screen.auth.ApiUserResponse
 import com.example.grabot.ui.screen.auth.LoginResponse
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
@@ -176,4 +177,10 @@ interface GraBotApi {
         @Query("filter") filter: String,
         @Query("date") date: Long // Send timestamp directly
     ): Response<ResponseBody>
+
+    @POST("auth/recovery")
+    suspend fun sendRecoveryEmail(
+        @Body body: RecoveryRequest
+    ): Response<ResponseBody>
+
 }

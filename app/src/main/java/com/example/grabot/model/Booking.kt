@@ -94,6 +94,10 @@ data class DashboardResponse(
     val trends: List<TrendItem>
 )
 
+data class RecoveryRequest(
+    val usernameOrEmail: String
+)
+
 data class TrendItem(
     val label: String, // e.g., "Jan", "Feb"
     val value: Int     // Total revenue or booking count for that month
