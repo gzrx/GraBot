@@ -18,14 +18,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,7 +48,6 @@ import com.example.grabot.ui.composables.NumberInput
 import com.example.grabot.ui.composables.PrefixTransformation
 import com.example.grabot.ui.composables.SingleChoiceSegmentedButtons
 import com.example.grabot.ui.composables.SuffixTransformation
-import com.example.grabot.ui.composables.TopDashboardBar
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import com.example.grabot.utils.getElapsedTime
 import kotlinx.coroutines.delay
@@ -88,12 +84,9 @@ fun DriverDashboardScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
 
     ) {
-
-        TopDashboardBar(onLogout = { authViewModel.logout() })
-
         Column( // search filters section
             modifier = Modifier.padding(vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -116,13 +109,6 @@ fun DriverDashboardScreen(
                     visualTransformation = PrefixTransformation("RM "),
                     onValueChange = {
                         priceRange = if (it > priceRange.last)  it..it  else  it..priceRange.last
-                        driverViewModel.fetchAvailableBookings(
-                            minPrice = priceRange.first,
-                            maxPrice = priceRange.last,
-                            minDistance = distanceRange.first,
-                            maxDistance = distanceRange.last,
-                            maxPassenger = passengers
-                        )
                     }
                 )
                 Text(
@@ -137,13 +123,6 @@ fun DriverDashboardScreen(
                     visualTransformation = PrefixTransformation("RM "),
                     onValueChange = {
                         priceRange = if (it < priceRange.first) it..it else priceRange.first..it
-                        driverViewModel.fetchAvailableBookings(
-                            minPrice = priceRange.first,
-                            maxPrice = priceRange.last,
-                            minDistance = distanceRange.first,
-                            maxDistance = distanceRange.last,
-                            maxPassenger = passengers
-                        )
                     }
                 )
             }
@@ -155,7 +134,7 @@ fun DriverDashboardScreen(
                     .padding(8.dp)
             ) {
                 Text(
-                    text = "Price",
+                    text = "Distance",
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -166,13 +145,6 @@ fun DriverDashboardScreen(
                     visualTransformation = SuffixTransformation(" KM"),
                     onValueChange = {
                         distanceRange = if (it > distanceRange.last) it..it else it..distanceRange.last
-                        driverViewModel.fetchAvailableBookings(
-                            minPrice = priceRange.first,
-                            maxPrice = priceRange.last,
-                            minDistance = distanceRange.first,
-                            maxDistance = distanceRange.last,
-                            maxPassenger = passengers
-                        )
                     }
                 )
                 Text(
@@ -187,13 +159,6 @@ fun DriverDashboardScreen(
                     visualTransformation = SuffixTransformation(" KM"),
                     onValueChange = {
                         distanceRange = if (it < distanceRange.first) it..it else distanceRange.first..it
-                        driverViewModel.fetchAvailableBookings(
-                            minPrice = priceRange.first,
-                            maxPrice = priceRange.last,
-                            minDistance = distanceRange.first,
-                            maxDistance = distanceRange.last,
-                            maxPassenger = passengers
-                        )
                     }
                 )
             }
@@ -215,13 +180,6 @@ fun DriverDashboardScreen(
                     selectedIndex = passengers - 1,
                     onOptionSelected = {
                         passengers = it + 1
-                        driverViewModel.fetchAvailableBookings(
-                            minPrice = priceRange.first,
-                            maxPrice = priceRange.last,
-                            minDistance = distanceRange.first,
-                            maxDistance = distanceRange.last,
-                            maxPassenger = passengers
-                        )
                     }
                 )
             }
@@ -256,56 +214,9 @@ fun DriverDashboardScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
 
-                driverViewModel.bookingListState.bookings.ifEmpty {
-                    Text("No rides available")
+                if (driverViewModel.bookingListState.bookings.isEmpty()) {
+                    Text("No rides available", modifier = Modifier.padding(16.dp))
                 }
-
-
-
-            }
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Button(
-                onClick = {
-                    navController.navigate("driver_income")
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Black
-                ),
-            ) {
-                Text("Monthly Income", fontSize = 12.sp)
-            }
-
-            Button(
-                onClick = {
-                    navController.navigate("driver_accepted_booking")
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Black
-                ),
-            ) {
-                Text("Accepted Ride", fontSize = 12.sp)
-            }
-
-            Button(
-                onClick = {
-                    navController.navigate("driver_profile")
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White
-                ),
-                border = BorderStroke(1.dp, Color.Black),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = "Logout",
-                    tint = Color.Black
-                )
             }
         }
     }

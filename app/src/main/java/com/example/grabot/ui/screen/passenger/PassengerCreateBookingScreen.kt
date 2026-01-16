@@ -49,7 +49,8 @@ fun PassengerCreateBookingScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFF7F7F7)),
+//            .background(Color(0xFFF7F7F7))
+           ,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 

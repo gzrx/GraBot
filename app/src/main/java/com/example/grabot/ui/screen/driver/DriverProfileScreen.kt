@@ -5,8 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material3.*
@@ -65,19 +67,21 @@ fun DriverProfileScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFF7F7F7))
-            .padding(horizontal = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+ //           .background(Color(0xFFF7F7F7))
+            .padding(horizontal = 16.dp)
+            .verticalScroll(rememberScrollState())
+        ,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = "Driver Profile",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color.DarkGray,
-            modifier = Modifier.padding(top = 16.dp, bottom = 12.dp)
-        )
+//        Text(
+//            text = "Driver Profile",
+//            fontSize = 20.sp,
+//            fontWeight = FontWeight.Bold,
+//            color = Color.DarkGray,
+//            modifier = Modifier.padding(top = 16.dp, bottom = 12.dp)
+//        )
 
-        HorizontalDivider(color = Color.LightGray, thickness = 3.dp)
+//        HorizontalDivider(color = Color.LightGray, thickness = 3.dp)
         Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = user.name,

@@ -171,7 +171,7 @@ fun AdminDashboardScreen(
     }
 
     Scaffold(
-        containerColor = Color(0xFFF9F9F9)
+//        containerColor = Color(0xFFF9F9F9)
     ) { padding ->
         Column(
             modifier = Modifier
@@ -180,18 +180,18 @@ fun AdminDashboardScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Header
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Dashboard", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1C1C1E))
-                Spacer(modifier = Modifier.weight(1f))
-                IconButton(onClick = { authViewModel.logout() }) {
-                    Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Logout")
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
+//            Spacer(modifier = Modifier.height(16.dp))
+//
+//            // Header
+//            Row(verticalAlignment = Alignment.CenterVertically) {
+//                Text("Dashboard", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1C1C1E))
+//                Spacer(modifier = Modifier.weight(1f))
+//                IconButton(onClick = { authViewModel.logout() }) {
+//                    Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Logout")
+//                }
+//            }
+//
+//            Spacer(modifier = Modifier.height(20.dp))
 
             // Filter Section
             Row(

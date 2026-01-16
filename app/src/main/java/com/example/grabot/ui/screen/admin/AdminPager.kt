@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.grabot.ui.composables.TopDashboardBar
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import kotlinx.coroutines.launch
 
@@ -93,6 +94,11 @@ fun AdminPager(
     }
 
     Scaffold(
+        topBar = {
+            Column(modifier = Modifier.padding(start = 16.dp, top = 32.dp, end = 16.dp)) {
+                TopDashboardBar(onLogout = { authViewModel.logout() })
+            }
+        },
         bottomBar = {
             AdminBottomNavigationBar(
                 currentScreen = currentScreen,

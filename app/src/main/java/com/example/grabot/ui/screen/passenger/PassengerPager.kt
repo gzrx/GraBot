@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import com.example.grabot.ui.composables.TopDashboardBar
 import com.example.grabot.ui.screen.auth.AuthViewModel
 import kotlinx.coroutines.launch
 
@@ -80,6 +81,11 @@ fun PassengerPager(
     }
 
     Scaffold(
+        topBar = {
+            Column(modifier = Modifier.padding(start = 16.dp, top = 32.dp, end = 16.dp)) {
+                TopDashboardBar(onLogout = { authViewModel.logout() })
+            }
+        },
         bottomBar = {
             BottomNavigationBar(
                 currentScreen = currentScreen,
@@ -92,13 +98,13 @@ fun PassengerPager(
                 }
             )
         }
-    ) {
+    ) { paddingValues ->
         // 3. Horizontal Pager: The swipeable content area
         HorizontalPager(
             state = pagerState,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(bottom = 60.dp) // Respect the padding from the Scaffold (for the Bottom Bar)
+                .padding(paddingValues) // Respect the padding from the Scaffold (for the Bottom Bar)
         ) { pageIndex ->
             // Get the screen corresponding to the current page index
             Screen.items[pageIndex].content(navController, modifier, authViewModel, passengerViewModel)
