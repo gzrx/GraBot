@@ -28,17 +28,14 @@ import com.example.grabot.ui.screen.auth.LoginScreen
 import com.example.grabot.ui.screen.auth.RecoveryScreen
 import com.example.grabot.ui.screen.auth.SignUpScreen
 import com.example.grabot.ui.screen.auth.UserRepository
-import com.example.grabot.ui.screen.driver.DriverAcceptedBookingView
-import com.example.grabot.ui.screen.driver.DriverDashboardScreen
+import com.example.grabot.ui.screen.driver.DriverBookingDetailsScreen
+import com.example.grabot.ui.screen.driver.DriverPager
 import com.example.grabot.ui.screen.driver.DriverViewModel
 import com.example.grabot.ui.screen.passenger.PassengerBookingDetailsScreen
 import com.example.grabot.ui.screen.passenger.PassengerBookingHistoryScreen
 import com.example.grabot.ui.screen.passenger.PassengerCreateBookingScreen
 import com.example.grabot.ui.screen.passenger.PassengerPager
 import com.example.grabot.ui.screen.passenger.PassengerViewModel
-import com.example.grabot.ui.screen.driver.DriverBookingDetailsScreen
-import com.example.grabot.ui.screen.driver.DriverIncomeScreen
-import com.example.grabot.ui.screen.driver.DriverProfileScreen
 import org.osmdroid.config.Configuration
 
 @Composable
@@ -192,11 +189,11 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
 
         navigation(
-            startDestination = "driver_dashboard",
+            startDestination = "driver_pager",
             route = "driver"
         ) {
-            composable("driver_dashboard") {
-                DriverDashboardScreen(
+            composable("driver_pager") {
+                DriverPager(
                     navController = navController,
                     modifier = modifier,
                     authViewModel = authViewModel,
@@ -213,30 +210,6 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     modifier = modifier,
                     driverViewModel = driverViewModel,
                     bookingId = id ?: "booking_001"
-                )
-            }
-            composable("driver_profile") {
-                DriverProfileScreen(
-                    navController = navController,
-                    modifier = modifier,
-                    authViewModel = authViewModel,
-                    driverViewModel = driverViewModel
-                )
-            }
-            composable("driver_accepted_booking") {
-                DriverAcceptedBookingView(
-                    navController = navController,
-                    modifier = modifier,
-                    authViewModel = authViewModel,
-                    driverViewModel = driverViewModel
-                )
-            }
-            composable("driver_income") {
-                DriverIncomeScreen(
-                    navController = navController,
-                    modifier = modifier,
-                    authViewModel = authViewModel,
-                    driverViewModel = driverViewModel
                 )
             }
         }

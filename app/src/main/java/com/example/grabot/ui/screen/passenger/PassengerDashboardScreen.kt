@@ -24,7 +24,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.grabot.ui.composables.RideRow
-import com.example.grabot.ui.composables.TopDashboardBar
 import com.example.grabot.ui.screen.auth.AuthViewModel
 
 @Composable
@@ -45,14 +44,6 @@ fun PassengerDashboardScreen(
             .padding(16.dp)
 
     ) {
-
-
-        TopDashboardBar(onLogout = { authViewModel.logout() })
-
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),

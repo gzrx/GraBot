@@ -104,7 +104,7 @@ fun DriverIncomeScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundGray)
+//            .background(BackgroundGray)
             .verticalScroll(rememberScrollState())
     ) {
 

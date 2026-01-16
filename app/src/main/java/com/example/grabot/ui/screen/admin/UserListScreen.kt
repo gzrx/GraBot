@@ -56,7 +56,7 @@ fun AdminUserListScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFF8F9FA)) // Matched background color
+//            .background(Color(0xFFF8F9FA)) // Matched background color
             .padding(horizontal = 16.dp)
     ) {
         // Search Bar (Styling matched to Booking Screen)
@@ -68,8 +68,8 @@ fun AdminUserListScreen(
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color(0xFFF1F3F4),
-                unfocusedContainerColor = Color(0xFFF1F3F4),
+                focusedContainerColor = Color(0x80F1F3F4),
+                unfocusedContainerColor = Color(0x80F1F3F4),
                 focusedBorderColor = Color.Transparent,
                 unfocusedBorderColor = Color.Transparent,
             )

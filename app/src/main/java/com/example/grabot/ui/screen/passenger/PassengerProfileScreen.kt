@@ -60,7 +60,10 @@ fun PassengerProfileScreen(
     var isEditing by remember { mutableStateOf(false) }
 
     val authState = GlobalVM.authViewModel.authState.observeAsState()
-    val user = (authState.value as AuthState.Success).user
+    //val user = (authState.value as AuthState.Success).user
+    val user = if (authState.value is AuthState.Success) (authState.value as AuthState.Success).user else null
+
+    if (user == null) return
 
     var isEmailEditable by remember { mutableStateOf(false) }
     var isPhoneEditable by remember { mutableStateOf(false) }
@@ -76,7 +79,7 @@ fun PassengerProfileScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFF7F7F7))
+//            .background(Color(0xFFF7F7F7))
             .padding(horizontal = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -174,7 +177,7 @@ fun PassengerProfileScreen(
                     color = Color.DarkGray,
                     modifier = Modifier
                         .weight(1f)
-                        .padding(vertical = 22.dp)
+                        //.padding(vertical = 22.dp)
                 )
             }
             if (isEditing) {
@@ -214,7 +217,7 @@ fun PassengerProfileScreen(
                     color = Color.DarkGray,
                     modifier = Modifier
                         .weight(1f)
-                        .padding(vertical = 22.dp)
+                        //.padding(vertical = 22.dp)
                 )
             }
             if (isEditing) {

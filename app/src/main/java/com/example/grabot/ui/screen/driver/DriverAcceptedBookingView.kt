@@ -36,16 +36,14 @@ fun DriverAcceptedBookingView(
     var selectedTab by remember { mutableStateOf("Active") }
 
     LaunchedEffect(Unit) {
-
         driverViewModel.fetchAcceptedBookings()
-
     }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFF8F9FD)) // Light grayish background
-            .padding(top = 40.dp)
+//            .background(Color(0xFFF8F9FD)) // Light grayish background
+            .padding(top = 16.dp)
     ) {
         Text(
             text = "Accepted Ride",
@@ -103,7 +101,6 @@ fun DriverAcceptedBookingView(
                 fontSize = 12.sp
             )
             Spacer(modifier = Modifier.weight(1f))
-            // You can add a filter icon here if needed
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -116,7 +113,6 @@ fun DriverAcceptedBookingView(
                 .verticalScroll(rememberScrollState())
         ) {
             if (selectedTab == "Active") {
-
                 driverViewModel.acceptedBookingListState.bookings.forEach {
                     if (it.status == "ACCEPTED" || it.status == "IN_TRANSIT") {
                         RideCard(
@@ -148,11 +144,9 @@ fun DriverAcceptedBookingView(
                                 navController.navigate("driver_booking_details/${it.bookId}")
                             },
                             profileImageUrl = it.passenger.user.profileImageUrl
-
                         )
+                        Spacer(modifier = Modifier.height(16.dp))
                     }
-
-
                 }
             }
         }
@@ -224,7 +218,6 @@ fun RideCard(
                 Column(horizontalAlignment = Alignment.End) {
                     Text(text = price, fontWeight = FontWeight.Black, fontSize = 18.sp)
                     Spacer(modifier = Modifier.height(8.dp))
-
                 }
             }
         }
