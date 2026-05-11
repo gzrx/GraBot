@@ -14,7 +14,7 @@ import androidx.core.content.edit
 
 object RetrofitInstance {
 
-    private const val baseUrl = "https://128.199.120.76/api/"
+    private const val baseUrl = "127.0.0.1/api/"
 
     private lateinit var cookieJar: PersistentCookieJar
     private lateinit var okHttpClient: OkHttpClient
